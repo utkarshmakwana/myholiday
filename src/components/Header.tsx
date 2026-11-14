@@ -1,42 +1,45 @@
 import React, { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import { AppMode } from '../types';
 import { COMPANY_CONTACT } from '../data/mockData';
 import {
   Compass,
-  User,
-  Briefcase,
-  ShieldCheck,
-  Sparkles,
   Phone,
   Mail,
   Clock,
   MessageCircle,
   Menu,
   X,
-  ChevronRight
+  ChevronRight,
+  Crown,
+  Building2,
+  ShieldCheck
 } from 'lucide-react';
 
 interface HeaderProps {
-  currentMode: AppMode;
-  onSelectMode: (mode: AppMode) => void;
+  currentMode?: AppMode;
+  onSelectMode?: (mode: AppMode) => void;
   onOpenEnquiry: (planName?: string) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  currentMode,
-  onSelectMode,
   onOpenEnquiry
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const handleNavClick = (sectionId: string) => {
-    onSelectMode('website');
-    setIsMobileMenuOpen(false);
-    setTimeout(() => {
-      const el = document.getElementById(sectionId);
-      el?.scrollIntoView({ behavior: 'smooth' });
-    }, 50);
-  };
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `transition-colors whitespace-nowrap shrink-0 py-1.5 px-2 rounded-md ${
+      isActive
+        ? 'text-[#15803D] font-bold bg-emerald-50/80 border-b-2 border-[#15803D]'
+        : 'text-neutral-700 hover:text-[#15803D] hover:bg-neutral-50 font-semibold'
+    }`;
+
+  const mobileNavLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `w-full text-left py-2.5 px-3 text-sm rounded-lg transition-colors flex items-center justify-between ${
+      isActive
+        ? 'text-[#15803D] font-bold bg-emerald-50 border-l-4 border-[#15803D]'
+        : 'text-neutral-800 hover:bg-emerald-50 hover:text-[#15803D] font-semibold'
+    }`;
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-emerald-100 shadow-xs">
@@ -59,37 +62,25 @@ export const Header: React.FC<HeaderProps> = ({
               <Mail className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
               <span>{COMPANY_CONTACT.email}</span>
             </a>
-            <span className="text-emerald-400/50 hidden lg:inline">|</span>
-            <span className="hidden lg:flex items-center gap-1 text-emerald-200 whitespace-nowrap">
-              <Clock className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+            <span className="text-emerald-400/50 hidden md:inline">|</span>
+            <span className="text-emerald-100 hidden md:flex items-center gap-1 whitespace-nowrap">
+              <Clock className="w-3.5 h-3.5 text-emerald-300" />
               <span>{COMPANY_CONTACT.hours}</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 text-[11px] shrink-0">
-            <a
-              href={COMPANY_CONTACT.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 text-emerald-100 hover:text-white font-medium"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-[#4ade80]" />
-              <span className="hidden xs:inline">WhatsApp</span>
-            </a>
-            <span className="text-emerald-400/50">|</span>
+          <div className="flex items-center gap-3 shrink-0">
             <span className="text-white font-semibold text-[10px] sm:text-[11px]">1,000+ Resorts · 195 Countries</span>
           </div>
         </div>
       </div>
 
-      {/* Main Top Bar Contract: [Brand Logo] — [Nav Links] — [CTAs + Mobile Hamburger] */}
+      {/* Main Top Bar: [Brand Logo] — [Nav Links] — [CTAs + Mobile Hamburger] */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-4">
         {/* Zone 1: Brand Logo */}
-        <button
-          onClick={() => {
-            onSelectMode('website');
-            setIsMobileMenuOpen(false);
-          }}
+        <Link
+          to="/"
+          onClick={() => setIsMobileMenuOpen(false)}
           className="text-left shrink-0 focus:outline-none flex items-center"
         >
           <img
@@ -97,40 +88,28 @@ export const Header: React.FC<HeaderProps> = ({
             alt="MyHoliday Logo"
             className="h-8 sm:h-11 w-auto object-contain"
           />
-        </button>
+        </Link>
 
-        {/* Zone 2: Desktop clean nav links */}
-        <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-semibold text-neutral-700">
-          <button
-            onClick={() => handleNavClick('membership-plans-section')}
-            className="hover:text-[#15803D] transition-colors whitespace-nowrap shrink-0"
-          >
+        {/* Zone 2: Desktop clean multi-page nav links */}
+        <nav className="hidden md:flex items-center gap-2 lg:gap-4 text-sm">
+          <NavLink to="/" className={navLinkClass} end>
+            Home
+          </NavLink>
+          <NavLink to="/membership" className={navLinkClass}>
             Membership Plans
-          </button>
-          <button
-            onClick={() => handleNavClick('resorts-explorer-section')}
-            className="hover:text-[#15803D] transition-colors whitespace-nowrap shrink-0"
-          >
+          </NavLink>
+          <NavLink to="/resorts" className={navLinkClass}>
             Resorts ({`1,000+`})
-          </button>
-          <button
-            onClick={() => handleNavClick('destination-catalogues-section')}
-            className="hover:text-[#15803D] transition-colors whitespace-nowrap shrink-0"
-          >
+          </NavLink>
+          <NavLink to="/destinations" className={navLinkClass}>
             Destinations
-          </button>
-          <button
-            onClick={() => handleNavClick('how-it-works-section')}
-            className="hover:text-[#15803D] transition-colors whitespace-nowrap shrink-0"
-          >
+          </NavLink>
+          <NavLink to="/benefits" className={navLinkClass}>
             Benefits
-          </button>
-          <button
-            onClick={() => handleNavClick('custom-enquiry-section')}
-            className="hover:text-[#15803D] transition-colors whitespace-nowrap shrink-0"
-          >
+          </NavLink>
+          <NavLink to="/contact" className={navLinkClass}>
             Contact Us
-          </button>
+          </NavLink>
         </nav>
 
         {/* Zone 3: CTA Buttons + Mobile Menu Toggle */}
@@ -140,7 +119,7 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenEnquiry();
               setIsMobileMenuOpen(false);
             }}
-            className="px-3.5 sm:px-4 py-2 text-xs font-bold text-white bg-[#DC2626] hover:bg-[#b91c1c] active:scale-[0.98] rounded-lg transition-all shadow-sm whitespace-nowrap flex items-center gap-1.5"
+            className="px-3.5 sm:px-4 py-2 text-xs font-bold text-white bg-[#DC2626] hover:bg-[#b91c1c] active:scale-[0.98] rounded-lg transition-all shadow-sm whitespace-nowrap flex items-center gap-1.5 cursor-pointer"
           >
             <span>Enquire</span>
           </button>
@@ -164,51 +143,76 @@ export const Header: React.FC<HeaderProps> = ({
       {isMobileMenuOpen && (
         <div className="md:hidden bg-white border-t border-neutral-200 px-4 pt-3 pb-6 shadow-xl space-y-4 animate-in slide-in-from-top-2 duration-150">
           <div className="space-y-1">
-            <button
-              onClick={() => handleNavClick('membership-plans-section')}
-              className="w-full text-left py-2.5 px-3 text-sm font-semibold text-neutral-800 hover:bg-emerald-50 hover:text-[#15803D] rounded-lg transition-colors flex items-center justify-between"
+            <NavLink
+              to="/"
+              end
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={mobileNavLinkClass}
             >
-              <span>Membership Plans (Red & Purple)</span>
+              <span>Home Overview</span>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
-            </button>
+            </NavLink>
 
-            <button
-              onClick={() => handleNavClick('resorts-explorer-section')}
-              className="w-full text-left py-2.5 px-3 text-sm font-semibold text-neutral-800 hover:bg-emerald-50 hover:text-[#15803D] rounded-lg transition-colors flex items-center justify-between"
+            <NavLink
+              to="/membership"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={mobileNavLinkClass}
             >
-              <span>Explore Resorts (1,000+ Verified Across 195 Countries)</span>
+              <div className="flex items-center gap-2">
+                <Crown className="w-4 h-4 text-amber-500" />
+                <span>Membership Plans (Red & Purple)</span>
+              </div>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
-            </button>
+            </NavLink>
 
-            <button
-              onClick={() => handleNavClick('destination-catalogues-section')}
-              className="w-full text-left py-2.5 px-3 text-sm font-semibold text-neutral-800 hover:bg-emerald-50 hover:text-[#15803D] rounded-lg transition-colors flex items-center justify-between"
+            <NavLink
+              to="/resorts"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={mobileNavLinkClass}
+            >
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-[#15803D]" />
+                <span>Explore Resorts (1,000+ Across 195 Countries)</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-neutral-400" />
+            </NavLink>
+
+            <NavLink
+              to="/destinations"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={mobileNavLinkClass}
             >
               <div className="flex items-center gap-2">
                 <Compass className="w-4 h-4 text-[#15803D]" />
-                <span>Explore Destinations & Themes</span>
+                <span>Destinations & Catalogues</span>
               </div>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
-            </button>
+            </NavLink>
 
-            <button
-              onClick={() => handleNavClick('how-it-works-section')}
-              className="w-full text-left py-2.5 px-3 text-sm font-semibold text-neutral-800 hover:bg-emerald-50 hover:text-[#15803D] rounded-lg transition-colors flex items-center justify-between"
+            <NavLink
+              to="/benefits"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={mobileNavLinkClass}
             >
-              <span>How Membership Works</span>
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <span>How Membership Works & Benefits</span>
+              </div>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
-            </button>
+            </NavLink>
 
-            <button
-              onClick={() => handleNavClick('custom-enquiry-section')}
-              className="w-full text-left py-2.5 px-3 text-sm font-semibold text-neutral-800 hover:bg-emerald-50 hover:text-[#15803D] rounded-lg transition-colors flex items-center justify-between"
+            <NavLink
+              to="/contact"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={mobileNavLinkClass}
             >
-              <span>Contact Us & Bengaluru Office</span>
+              <div className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-[#15803D]" />
+                <span>Contact Us & Bengaluru Office</span>
+              </div>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
-            </button>
+            </NavLink>
           </div>
-
-
 
           {/* Direct Mobile Quick Contact Buttons */}
           <div className="pt-2 border-t border-neutral-100 flex items-center gap-2">
@@ -234,4 +238,3 @@ export const Header: React.FC<HeaderProps> = ({
     </header>
   );
 };
-

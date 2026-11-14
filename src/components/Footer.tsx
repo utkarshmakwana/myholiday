@@ -1,27 +1,27 @@
 import React from 'react';
-import { AppMode } from '../types';
+import { Link } from 'react-router-dom';
 import { COMPANY_CONTACT } from '../data/mockData';
 import { Phone, Mail, MapPin, Clock, MessageCircle, ShieldCheck } from 'lucide-react';
 
 interface FooterProps {
-  onSelectMode: (mode: AppMode) => void;
-  onOpenEnquiry: () => void;
+  onSelectMode?: (mode: any) => void;
+  onOpenEnquiry?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onSelectMode, onOpenEnquiry }) => {
+export const Footer: React.FC<FooterProps> = ({ onOpenEnquiry }) => {
   return (
     <footer className="bg-[#0F172A] text-neutral-300 text-xs border-t border-emerald-900/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand & Exact Contact Info from myholidayz.in */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="bg-white p-2.5 rounded-lg inline-block">
+            <Link to="/" className="bg-white p-2.5 rounded-lg inline-block">
               <img
                 src={COMPANY_CONTACT.logoPath}
                 alt="MyHoliday Logo"
                 className="h-9 w-auto object-contain"
               />
-            </div>
+            </Link>
 
             <p className="text-neutral-300 font-light max-w-sm leading-relaxed">
               MyHoliday (myholidayz.in) is India's premium holiday membership network, providing family vacation ownership, guaranteed annual vacation quotas, and 1,000+ verified partner resorts across 195 countries worldwide.
@@ -51,128 +51,75 @@ export const Footer: React.FC<FooterProps> = ({ onSelectMode, onOpenEnquiry }) =
             </div>
           </div>
 
-          {/* Memberships */}
+          {/* Memberships Navigation */}
           <div className="space-y-3">
             <div className="text-xs font-bold uppercase tracking-wider text-white">
               Membership Plans
             </div>
             <ul className="space-y-2 text-neutral-400">
               <li>
-                <button
-                  onClick={() => {
-                    onSelectMode('website');
-                    const el = document.getElementById('membership-plans-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors"
-                >
+                <Link to="/membership" className="hover:text-white transition-colors">
                   Red Membership (5 Yrs - India & Asia)
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    onSelectMode('website');
-                    const el = document.getElementById('membership-plans-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors"
-                >
+                <Link to="/membership" className="hover:text-white transition-colors">
                   Red Membership (10 Yrs - India & Asia)
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    onSelectMode('website');
-                    const el = document.getElementById('membership-plans-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors text-purple-300 font-semibold"
-                >
-                  Purple Membership (5 Yrs - Popular)
-                </button>
+                <Link to="/membership" className="hover:text-white transition-colors">
+                  Purple Membership (5 Yrs - Worldwide)
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    onSelectMode('website');
-                    const el = document.getElementById('membership-plans-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors"
-                >
+                <Link to="/membership" className="hover:text-white transition-colors">
                   Purple Membership (10 Yrs - Worldwide)
-                </button>
+                </Link>
+              </li>
+              <li>
+                <Link to="/benefits" className="hover:text-white transition-colors text-emerald-400 font-medium">
+                  Annual Rollover & AMC Benefits
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Featured Destinations */}
+          {/* Quick Pages Navigation */}
           <div className="space-y-3">
             <div className="text-xs font-bold uppercase tracking-wider text-white">
-              Destinations (1,000+ in 195 Countries)
+              Explore Pages
             </div>
             <ul className="space-y-2 text-neutral-400">
               <li>
-                <button
-                  onClick={() => {
-                    onSelectMode('website');
-                    const el = document.getElementById('resorts-explorer-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors"
-                >
-                  Coorg Coffee Estates & Chalets
-                </button>
+                <Link to="/" className="hover:text-white transition-colors">
+                  Home Overview
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    onSelectMode('website');
-                    const el = document.getElementById('resorts-explorer-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors"
-                >
-                  Munnar Tea Valley Sanctuaries
-                </button>
+                <Link to="/membership" className="hover:text-white transition-colors">
+                  Membership Plans & Pricing
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    onSelectMode('website');
-                    const el = document.getElementById('resorts-explorer-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors"
-                >
-                  Andaman Havelock Beach Retreats
-                </button>
+                <Link to="/resorts" className="hover:text-white transition-colors">
+                  Resorts Directory (1,000+)
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    onSelectMode('website');
-                    const el = document.getElementById('resorts-explorer-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors"
-                >
-                  Goa Candolim Plunge Villas
-                </button>
+                <Link to="/destinations" className="hover:text-white transition-colors">
+                  Destinations & Catalogues
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    onSelectMode('website');
-                    const el = document.getElementById('resorts-explorer-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors"
-                >
-                  Bali Ubud Jungle & Rice Terraces
-                </button>
+                <Link to="/benefits" className="hover:text-white transition-colors">
+                  How Membership Works
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-white transition-colors">
+                  Contact Bengaluru Office
+                </Link>
               </li>
             </ul>
           </div>
@@ -184,55 +131,31 @@ export const Footer: React.FC<FooterProps> = ({ onSelectMode, onOpenEnquiry }) =
             </div>
             <ul className="space-y-2 text-neutral-400">
               <li>
-                <button
-                  onClick={() => {
-                    const el = document.getElementById('membership-plans-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors text-left"
-                >
-                  Membership Plans (Red & Purple)
-                </button>
+                <Link to="/destinations" className="hover:text-white transition-colors text-left block">
+                  Wildlife Tourism (60 Parks)
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    const el = document.getElementById('resorts-explorer-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors text-left"
-                >
-                  Resorts ({`1,000+`})
-                </button>
+                <Link to="/destinations" className="hover:text-white transition-colors text-left block">
+                  Heritage Wonders (50 Sites)
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    const el = document.getElementById('destination-catalogues-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors text-left"
-                >
-                  Destinations & Themes
-                </button>
+                <Link to="/destinations" className="hover:text-white transition-colors text-left block">
+                  Kids Dream Parks (38 Parks)
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => {
-                    const el = document.getElementById('custom-enquiry-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors text-left"
-                >
-                  Custom Travel Concierge
-                </button>
+                <Link to="/contact" className="hover:text-white transition-colors text-left block">
+                  Request Free Travel Brochure
+                </Link>
               </li>
               <li>
                 <a
                   href={COMPANY_CONTACT.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1.5"
+                  className="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1.5 pt-1"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   <span>WhatsApp: {COMPANY_CONTACT.phoneDisplay}</span>
@@ -253,9 +176,13 @@ export const Footer: React.FC<FooterProps> = ({ onSelectMode, onOpenEnquiry }) =
               15-Day Look-in Guarantee
             </span>
             <span className="text-neutral-700">|</span>
-            <span>Privacy Policy</span>
+            <Link to="/benefits" className="hover:text-white">
+              Privileges
+            </Link>
             <span>·</span>
-            <span>Terms of Service</span>
+            <Link to="/contact" className="hover:text-white">
+              Contact Desk
+            </Link>
           </div>
         </div>
       </div>

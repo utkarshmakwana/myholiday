@@ -72,3 +72,4 @@ export async function sendEnquiryEmail(payload: EnquiryPayload): Promise<MailSen
     };
   }
 }
+

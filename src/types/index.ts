@@ -1,5 +1,12 @@
 export type AppMode = 'website' | 'member-portal' | 'sales-crm' | 'admin' | 'ai-planner';
 
+export interface SearchCriteria {
+  destination: string;
+  category: string;
+  guests?: string;
+  style?: string;
+}
+
 export interface MembershipPlan {
   id: string;
   name: string;
