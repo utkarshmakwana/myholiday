@@ -1,4 +1,4 @@
-import { MembershipPlan, Resort, MemberUser, BookingRequest, Lead, HolidayPackage, EntitlementLedgerEntry, SupportTicket } from '../types';
+import { MembershipPlan, Resort, AffiliatedBrand, MemberUser, BookingRequest, Lead, HolidayPackage, EntitlementLedgerEntry, SupportTicket } from '../types';
 
 export const COMPANY_CONTACT = {
   brandName: 'MyHoliday',
@@ -13,6 +13,97 @@ export const COMPANY_CONTACT = {
   logoPath: '/assets/aistudio/myholidayzlogo_07865a8e.webp',
   whatsappUrl: 'https://wa.me/917353333701?text=Hello%20MyHoliday%2C%20I%20am%20interested%20in%20your%20Holiday%20Membership'
 };
+
+export const AFFILIATED_BRANDS: AffiliatedBrand[] = [
+  {
+    id: 'brand-ihcl',
+    name: 'Taj & SeleQtions Alliance',
+    shortCode: 'IHCL',
+    tagline: 'Iconic Palaces, Safari Lodges & Luxury Resorts',
+    region: 'Luxury Heritage',
+    propertyCount: '110+ Properties',
+    starTier: '5-Star Luxury',
+    accentColor: 'from-amber-600 to-amber-800',
+    sampleDestinations: ['Udaipur', 'Goa', 'Coorg', 'Jaipur', 'Maldives']
+  },
+  {
+    id: 'brand-marriott',
+    name: 'Marriott & Westin Partners',
+    shortCode: 'MAR',
+    tagline: 'Global Resorts, Beachfront Retreats & Urban Sanctuaries',
+    region: 'Global Alliance',
+    propertyCount: '180+ Properties',
+    starTier: '5-Star Global',
+    accentColor: 'from-rose-700 to-red-900',
+    sampleDestinations: ['Goa', 'Mussoorie', 'Bali', 'Phuket', 'Dubai']
+  },
+  {
+    id: 'brand-itc',
+    name: 'ITC & WelcomHeritage',
+    shortCode: 'ITC',
+    tagline: 'Responsible Luxury, Royal Havelis & Hill Estates',
+    region: 'Luxury Heritage',
+    propertyCount: '95+ Properties',
+    starTier: '4 & 5-Star',
+    accentColor: 'from-emerald-700 to-emerald-950',
+    sampleDestinations: ['Munnar', 'Jaipur', 'Jim Corbett', 'Coorg', 'Shimla']
+  },
+  {
+    id: 'brand-radisson',
+    name: 'Radisson & Country Inn',
+    shortCode: 'RAD',
+    tagline: 'Contemporary Family Resorts & Scenic Hill Getaways',
+    region: 'India & Asia',
+    propertyCount: '140+ Properties',
+    starTier: '4 & 5-Star',
+    accentColor: 'from-blue-700 to-indigo-900',
+    sampleDestinations: ['Manali', 'Alibaug', 'Udaipur', 'Bangkok', 'Phuket']
+  },
+  {
+    id: 'brand-wyndham',
+    name: 'Wyndham & Ramada Worldwide',
+    shortCode: 'WYN',
+    tagline: 'Vacation Exchange & Coastal Family Resorts',
+    region: 'Global Alliance',
+    propertyCount: '220+ Properties',
+    starTier: '4-Star Plus',
+    accentColor: 'from-sky-600 to-blue-800',
+    sampleDestinations: ['Goa', 'Dubai', 'Bali', 'Singapore', 'Europe']
+  },
+  {
+    id: 'brand-accor',
+    name: 'Accor, Novotel & Mercure',
+    shortCode: 'ACC',
+    tagline: 'Overwater Lagoons, Beachfront Clubs & City Resorts',
+    region: 'Beach & Island',
+    propertyCount: '130+ Properties',
+    starTier: '4 & 5-Star',
+    accentColor: 'from-purple-700 to-indigo-950',
+    sampleDestinations: ['Maldives', 'Bali', 'Goa', 'Phuket', 'Kerala']
+  },
+  {
+    id: 'brand-sterling',
+    name: 'Sterling & Club Escapes',
+    shortCode: 'STR',
+    tagline: 'Curated Family Holiday Clubs Across Scenic India',
+    region: 'India & Asia',
+    propertyCount: '85+ Properties',
+    starTier: '4-Star Resort',
+    accentColor: 'from-teal-600 to-emerald-800',
+    sampleDestinations: ['Munnar', 'Ooty', 'Coorg', 'Andaman', 'Darjeeling']
+  },
+  {
+    id: 'brand-lemontree',
+    name: 'Lemon Tree & Aurika Hotels',
+    shortCode: 'LTH',
+    tagline: 'Upscale Nature Sanctuaries & Beachside Retreats',
+    region: 'India & Asia',
+    propertyCount: '90+ Properties',
+    starTier: '4 & 5-Star',
+    accentColor: 'from-lime-600 to-green-800',
+    sampleDestinations: ['Udaipur', 'Coorg', 'Andaman', 'Jim Corbett', 'Goa']
+  }
+];
 
 export const MEMBERSHIP_PLANS: MembershipPlan[] = [
   {
@@ -142,6 +233,7 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-coorg-plantation',
     name: 'The Green Haven Plantation Resort & Spa',
+    affiliatedBrand: 'Taj & SeleQtions Alliance',
     location: 'Madikeri, Coorg',
     city: 'Coorg',
     state: 'Karnataka',
@@ -190,6 +282,7 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-munnar-tea',
     name: 'Tea Valley Panoramic Sanctuary',
+    affiliatedBrand: 'Sterling & Club Escapes',
     location: 'Pallivasal, Munnar',
     city: 'Munnar',
     state: 'Kerala',
@@ -238,6 +331,7 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-andaman-beach',
     name: 'Havelock Sands Oceanfront Retreat',
+    affiliatedBrand: 'Lemon Tree & Aurika Hotels',
     location: 'Radhanagar Beach, Havelock Island',
     city: 'Andaman Islands',
     state: 'Andaman & Nicobar',
@@ -286,6 +380,7 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-azure-horizon',
     name: 'Azure Horizon Beachfront Sanctuary',
+    affiliatedBrand: 'Marriott & Westin Partners',
     location: 'Candolim Beach, North Goa',
     city: 'Goa',
     state: 'Goa',
@@ -334,6 +429,7 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-silversnow-chalet',
     name: 'The Silversnow Alpine Chalet & Sanctuary',
+    affiliatedBrand: 'Radisson & Country Inn',
     location: 'Solang Valley, Manali',
     city: 'Manali',
     state: 'Himachal Pradesh',
@@ -382,6 +478,7 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-royal-haveli',
     name: 'Royal Haveli Grand Palace & Spa',
+    affiliatedBrand: 'Taj & SeleQtions Alliance',
     location: 'Lake Pichola Outskirts, Udaipur',
     city: 'Udaipur',
     state: 'Rajasthan',
@@ -430,6 +527,7 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-bali-jungle',
     name: 'Ubud Rainforest Villa & Infinity Pool',
+    affiliatedBrand: 'Wyndham & Ramada Worldwide',
     location: 'Tegallalang Valley, Ubud',
     city: 'Bali',
     state: 'Bali Province',
@@ -478,6 +576,7 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-azure-atoll',
     name: 'Azure Atoll Overwater Villas & Spa',
+    affiliatedBrand: 'Accor, Novotel & Mercure',
     location: 'South Malé Atoll',
     city: 'South Malé',
     state: 'Kaafu Atoll',
@@ -526,6 +625,7 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-vista-grand',
     name: 'The Vista Grand Cliffside Sanctuary',
+    affiliatedBrand: 'Marriott & Westin Partners',
     location: 'Kata Noi Beach, Phuket',
     city: 'Phuket',
     state: 'Phuket Province',
@@ -570,6 +670,143 @@ export const INITIAL_RESORTS: Resort[] = [
     checkInTime: '14:00',
     checkOutTime: '12:00',
     nearbyAttractions: ['Kata Noi Beach (300 m)', 'Big Buddha Phuket (7 km)', 'Promthep Cape (8 km)']
+  },
+  {
+    id: 'resort-corbett-jungle',
+    name: 'Corbett Wilderness Riverfront Lodge',
+    affiliatedBrand: 'ITC & WelcomHeritage',
+    location: 'Dhikuli, Jim Corbett',
+    city: 'Jim Corbett',
+    state: 'Uttarakhand',
+    country: 'India',
+    isInternational: false,
+    category: 'Mountain & Hills',
+    starRating: 5,
+    coverImage: '/assets/images/resort_mountain_retreat_1794461557865.jpg',
+    gallery: [
+      '/assets/images/resort_mountain_retreat_1794461557865.jpg',
+      '/assets/images/resort_coorg_plantation_1794462695704.jpg'
+    ],
+    description: 'Luxury safari retreat along the Kosi River bordering Corbett National Park, offering guided jeep safaris, riverside bonfires, and private Machan suites.',
+    amenities: ['Kosi Riverfront Deck', 'Jeep Safari Desk', 'Ayurvedic Spa', 'Outdoor Heated Pool', 'Kids Nature Trail', 'Complimentary Breakfast'],
+    roomTypes: [
+      {
+        id: 'room-corbett-deluxe',
+        name: 'Forest Edge Safari Cottage',
+        capacity: { adults: 2, children: 2 },
+        description: 'Spacious cottage with private veranda overlooking dense Sal forests.',
+        amenities: ['King Bed', 'Private Deck', 'Tea/Coffee Maker', 'Wi-Fi'],
+        upgradeFeePerNightINR: 0
+      },
+      {
+        id: 'room-corbett-pool',
+        name: 'Riverfront Plunge Pool Villa',
+        capacity: { adults: 3, children: 2 },
+        description: 'Private temperature-controlled plunge pool with uninterrupted river views.',
+        amenities: ['Private Plunge Pool', 'Butler Service', 'Bathtub'],
+        upgradeFeePerNightINR: 3500
+      }
+    ],
+    eligiblePlans: ['Red Membership (5 Years)', 'Red Membership (10 Years)', 'Purple Membership (5 Years)', 'Purple Membership (10 Years)'],
+    checkInTime: '13:00',
+    checkOutTime: '11:00',
+    nearbyAttractions: ['Bijrani Safari Zone (4 km)', 'Garjiya Devi Temple (6 km)', 'Corbett Falls (18 km)']
+  },
+  {
+    id: 'resort-jaipur-fort',
+    name: 'Amber Crest Heritage Fort & Spa',
+    affiliatedBrand: 'ITC & WelcomHeritage',
+    location: 'Kukas, Jaipur',
+    city: 'Jaipur',
+    state: 'Rajasthan',
+    country: 'India',
+    isInternational: false,
+    category: 'Heritage & Palace',
+    starRating: 5,
+    coverImage: '/assets/images/resort_heritage_palace_1794461557979.jpg',
+    gallery: [
+      '/assets/images/resort_heritage_palace_1794461557979.jpg'
+    ],
+    description: 'Regal Rajputana fortress resort nestled in the Aravalli hills featuring sandstone courtyards, evening folk music, and royal dining.',
+    amenities: ['Courtyard Pool', 'Royal Jharokha Suites', 'Cultural Folk Evenings', 'Spa & Hammam', 'Complimentary Breakfast'],
+    roomTypes: [
+      {
+        id: 'room-jaipur-suite',
+        name: 'Royal Courtyard Suite',
+        capacity: { adults: 2, children: 2 },
+        description: 'Hand-carved sandstone interiors with four-poster bed and private balcony.',
+        amenities: ['King Bed', 'Courtyard View', 'Wi-Fi', 'Breakfast Included'],
+        upgradeFeePerNightINR: 0
+      }
+    ],
+    eligiblePlans: ['Red Membership (5 Years)', 'Red Membership (10 Years)', 'Purple Membership (5 Years)', 'Purple Membership (10 Years)'],
+    checkInTime: '14:00',
+    checkOutTime: '12:00',
+    nearbyAttractions: ['Amber Fort (8 km)', 'Jal Mahal (14 km)', 'Hawa Mahal (19 km)']
+  },
+  {
+    id: 'resort-kerala-backwaters',
+    name: 'Vembanad Lagoon Backwater Resort',
+    affiliatedBrand: 'Accor, Novotel & Mercure',
+    location: 'Kumarakom, Kerala',
+    city: 'Kumarakom',
+    state: 'Kerala',
+    country: 'India',
+    isInternational: false,
+    category: 'Spa & Wellness',
+    starRating: 5,
+    coverImage: '/assets/images/resort_munnar_tea_1794462696487.jpg',
+    gallery: [
+      '/assets/images/resort_munnar_tea_1794462696487.jpg'
+    ],
+    description: 'Serene backwater sanctuary on the shores of Vembanad Lake with traditional houseboat cruises, Ayurveda therapies, and lagoon-facing villas.',
+    amenities: ['Sunset Houseboat Cruise', 'Authentic Ayurveda Center', 'Lagoon Infinity Pool', 'Seafood Grill', 'Complimentary Breakfast'],
+    roomTypes: [
+      {
+        id: 'room-kumarakom-lagoon',
+        name: 'Lagoon Heritage Villa',
+        capacity: { adults: 2, children: 2 },
+        description: 'Traditional Kerala Nalukettu architecture with private sit-out overlooking Vembanad Lake.',
+        amenities: ['Lake View', 'Rain Shower', 'Wi-Fi', 'Breakfast Included'],
+        upgradeFeePerNightINR: 0
+      }
+    ],
+    eligiblePlans: ['Red Membership (5 Years)', 'Red Membership (10 Years)', 'Purple Membership (5 Years)', 'Purple Membership (10 Years)'],
+    checkInTime: '14:00',
+    checkOutTime: '11:00',
+    nearbyAttractions: ['Kumarakom Bird Sanctuary (2 km)', 'Vembanad Lake (0 km)', 'Alleppey Backwaters (30 km)']
+  },
+  {
+    id: 'resort-dubai-palm',
+    name: 'Palm Crescent Oceanfront Resort',
+    affiliatedBrand: 'Wyndham & Ramada Worldwide',
+    location: 'Palm Jumeirah, Dubai',
+    city: 'Dubai',
+    state: 'Dubai',
+    country: 'United Arab Emirates',
+    isInternational: true,
+    category: 'Beach',
+    starRating: 5,
+    coverImage: '/assets/images/resort_beachfront_villa_1794461557618.jpg',
+    gallery: [
+      '/assets/images/resort_beachfront_villa_1794461557618.jpg'
+    ],
+    description: 'Iconic Arabian Gulf beachfront resort on Palm Jumeirah offering skyline views of Dubai Marina, private beach club access, and family waterpark shuttle.',
+    amenities: ['Private Palm Beach', 'Marina Skyline Pool', 'Kids Aqua Club', 'Concierge Tours Desk', 'Complimentary Breakfast'],
+    roomTypes: [
+      {
+        id: 'room-dubai-palm-deluxe',
+        name: 'Arabian Sea Balcony Room',
+        capacity: { adults: 2, children: 2 },
+        description: 'Floor-to-ceiling windows with private balcony facing the Arabian Gulf.',
+        amenities: ['Sea View', 'King Bed', 'High-Speed Wi-Fi', 'Breakfast Included'],
+        upgradeFeePerNightINR: 0
+      }
+    ],
+    eligiblePlans: ['Purple Membership (5 Years)', 'Purple Membership (10 Years)'],
+    checkInTime: '15:00',
+    checkOutTime: '12:00',
+    nearbyAttractions: ['Aquaventure Waterpark (3 km)', 'Dubai Marina (9 km)', 'Burj Khalifa (22 km)']
   }
 ];
 

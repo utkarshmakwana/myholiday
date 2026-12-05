@@ -72,3 +72,4 @@ export const DestinationsPage: React.FC<DestinationsPageProps> = ({
     </div>
   );
 };
+

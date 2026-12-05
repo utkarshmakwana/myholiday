@@ -1,14 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Hero } from '../components/Hero';
 import { MembershipPlans } from '../components/MembershipPlans';
 import { HowMembershipWorks } from '../components/HowMembershipWorks';
+import { AffiliatedBrands } from '../components/AffiliatedBrands';
 import { ResortExplorer } from '../components/ResortExplorer';
 import { DestinationCatalogues } from '../components/DestinationCatalogues';
 import { CustomHolidayForm } from '../components/CustomHolidayForm';
 import { TestimonialsFAQ } from '../components/TestimonialsFAQ';
+import { AwardsRecognition } from '../components/AwardsRecognition';
 import { MembershipPlan, Resort, Lead, SearchCriteria } from '../types';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface HomePageProps {
   plans: MembershipPlan[];
@@ -17,6 +19,7 @@ interface HomePageProps {
   onOpenComparison: () => void;
   onSelectResort: (resort: Resort) => void;
   onRequestStay: (resort: Resort) => void;
+  onDemoBook: (resort?: Resort) => void;
   onAddLead: (lead: Lead) => void;
   heroSearchCriteria: SearchCriteria;
   setHeroSearchCriteria: (criteria: SearchCriteria) => void;
@@ -30,14 +33,17 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenComparison,
   onSelectResort,
   onRequestStay,
+  onDemoBook,
   onAddLead,
   heroSearchCriteria,
   setHeroSearchCriteria,
   onOpenEnquiry
 }) => {
+  const [selectedBrandFilter, setSelectedBrandFilter] = useState<string>('');
+
   return (
     <div className="space-y-0">
-      {/* 1. Hero with Photography, Discovery Bar & Proof Metrics */}
+      {/* 1. Hero with Photography, Searchable Destination Bar & Demo Booking CTA */}
       <Hero
         onExplorePlans={() => {
           const el = document.getElementById('membership-plans-section');
@@ -48,8 +54,13 @@ export const HomePage: React.FC<HomePageProps> = ({
           el?.scrollIntoView({ behavior: 'smooth' });
         }}
         onSearch={(criteria) => {
-          setHeroSearchCriteria(criteria);
+          setHeroSearchCriteria({
+            ...heroSearchCriteria,
+            destination: criteria.destination,
+            category: criteria.category
+          });
         }}
+        onOpenDemoBooking={() => onDemoBook(resorts[0])}
       />
 
       {/* 2. Featured Membership Plans */}
@@ -89,13 +100,25 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 4. Resort Discovery Explorer */}
+      {/* 4. Affiliated Hospitality Brands & Resort Alliances */}
+      <AffiliatedBrands
+        onSelectBrand={(brandName) => {
+          setSelectedBrandFilter(brandName);
+          const el = document.getElementById('resorts-explorer-section');
+          el?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
+
+      {/* 5. Resort Discovery Explorer & Property Directory */}
       <section className="relative">
         <ResortExplorer
           resorts={resorts}
           onSelectResort={onSelectResort}
           onRequestStay={onRequestStay}
+          onDemoBook={(resort) => onDemoBook(resort)}
           initialFilter={heroSearchCriteria}
+          selectedBrandFilter={selectedBrandFilter}
+          onClearBrandFilter={() => setSelectedBrandFilter('')}
         />
         <div className="bg-white pb-12 text-center">
           <Link
@@ -108,7 +131,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 5. Destination Catalogues & Master Themes */}
+      {/* 6. Destination Catalogues & Master Themes */}
       <section className="relative">
         <DestinationCatalogues onOpenEnquiry={onOpenEnquiry} />
         <div className="bg-neutral-50 pb-12 text-center">
@@ -122,15 +145,18 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 6. Active Callback & Free Brochure Form */}
+      {/* 7. Active Callback & Free Brochure Form */}
       <CustomHolidayForm
         onAddLead={onAddLead}
         prefilledPlan="Purple Membership (5 Years)"
         prefilledDestination={heroSearchCriteria.destination || 'Coorg & Munnar Estates'}
       />
 
-      {/* 7. FAQs & Testimonials */}
+      {/* 8. FAQs & Testimonials */}
       <TestimonialsFAQ />
+
+      {/* 9. National Excellence Award & Certificate (Right Above Footer) */}
+      <AwardsRecognition />
     </div>
   );
 };

@@ -61,3 +61,4 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onAddLead }) => {
     </div>
   );
 };
+

@@ -5,11 +5,7 @@ import {
   MembershipPlan,
   Resort,
   MemberUser,
-  BookingRequest,
-  EntitlementLedgerEntry,
   Lead,
-  HolidayPackage,
-  SupportTicket,
   SearchCriteria
 } from './types';
 import {
@@ -17,11 +13,7 @@ import {
   MEMBERSHIP_PLANS,
   INITIAL_RESORTS,
   INITIAL_MEMBER,
-  INITIAL_ENTITLEMENT_LEDGER,
-  INITIAL_BOOKINGS,
-  INITIAL_LEADS,
-  HOLIDAY_PACKAGES,
-  INITIAL_SUPPORT_TICKETS
+  INITIAL_LEADS
 } from './data/mockData';
 
 import { ScrollToTop } from './components/ScrollToTop';
@@ -30,6 +22,7 @@ import { Footer } from './components/Footer';
 import { MembershipComparisonModal } from './components/MembershipComparisonModal';
 import { ResortDetailModal } from './components/ResortDetailModal';
 import { EnquiryModal } from './components/EnquiryModal';
+import { DemoBookingModal } from './components/DemoBookingModal';
 
 import { HomePage } from './pages/HomePage';
 import { MembershipPage } from './pages/MembershipPage';
@@ -43,17 +36,16 @@ export function App() {
   // Core Business Entities State
   const [plans] = useState<MembershipPlan[]>(MEMBERSHIP_PLANS);
   const [resorts] = useState<Resort[]>(INITIAL_RESORTS);
-  const [member, setMember] = useState<MemberUser>(INITIAL_MEMBER);
-  const [bookings, setBookings] = useState<BookingRequest[]>(INITIAL_BOOKINGS);
-  const [ledger, setLedger] = useState<EntitlementLedgerEntry[]>(INITIAL_ENTITLEMENT_LEDGER);
-  const [leads, setLeads] = useState<Lead[]>(INITIAL_LEADS);
-  const [supportTickets, setSupportTickets] = useState<SupportTicket[]>(INITIAL_SUPPORT_TICKETS);
+  const [member] = useState<MemberUser>(INITIAL_MEMBER);
+  const [, setLeads] = useState<Lead[]>(INITIAL_LEADS);
 
   // Modals & Overlays State
   const [isComparisonModalOpen, setIsComparisonModalOpen] = useState(false);
   const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
   const [enquiryModalPlan, setEnquiryModalPlan] = useState<string>('Purple Membership (5 Years)');
   const [selectedResortForDetail, setSelectedResortForDetail] = useState<Resort | null>(null);
+  const [isDemoBookingOpen, setIsDemoBookingOpen] = useState(false);
+  const [demoBookingResort, setDemoBookingResort] = useState<Resort | null>(null);
 
   // Search & Filter State
   const [heroSearchCriteria, setHeroSearchCriteria] = useState<SearchCriteria>({
@@ -94,6 +86,11 @@ export function App() {
     setIsEnquiryModalOpen(true);
   };
 
+  const handleOpenDemoBooking = (resort?: Resort) => {
+    setDemoBookingResort(resort || resorts[0] || null);
+    setIsDemoBookingOpen(true);
+  };
+
   return (
     <BrowserRouter>
       <ScrollToTop />
@@ -103,7 +100,7 @@ export function App() {
 
         {/* Toast Notification */}
         {toastMessage && (
-          <div className="fixed bottom-5 right-5 z-50 bg-[#0F172A] text-white text-xs font-medium py-3 px-4 rounded-xl shadow-xl border border-emerald-500/30 flex items-center gap-2 animate-bounce">
+          <div className="fixed bottom-5 left-5 z-50 bg-[#0F172A] text-white text-xs font-medium py-3 px-4 rounded-xl shadow-xl border border-emerald-500/30 flex items-center gap-2 animate-bounce">
             <span className="w-2 h-2 rounded-full bg-[#15803D]" />
             <span>{toastMessage}</span>
           </div>
@@ -122,6 +119,7 @@ export function App() {
                   onOpenComparison={() => setIsComparisonModalOpen(true)}
                   onSelectResort={(resort) => setSelectedResortForDetail(resort)}
                   onRequestStay={handleRequestStayDirect}
+                  onDemoBook={handleOpenDemoBooking}
                   onAddLead={handleAddLead}
                   heroSearchCriteria={heroSearchCriteria}
                   setHeroSearchCriteria={setHeroSearchCriteria}
@@ -147,6 +145,7 @@ export function App() {
                   resorts={resorts}
                   onSelectResort={(resort) => setSelectedResortForDetail(resort)}
                   onRequestStay={handleRequestStayDirect}
+                  onDemoBook={handleOpenDemoBooking}
                   initialFilter={heroSearchCriteria}
                 />
               }
@@ -174,7 +173,6 @@ export function App() {
                 />
               }
             />
-            {/* Catch-all fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
@@ -191,10 +189,19 @@ export function App() {
           resort={selectedResortForDetail}
           onClose={() => setSelectedResortForDetail(null)}
           onRequestStay={(r) => handleRequestStayDirect(r)}
+          onDemoBook={(r) => handleOpenDemoBooking(r)}
           onEnquireResort={(r) => {
             setEnquiryModalPlan(`Resort Stay: ${r.name}`);
             setIsEnquiryModalOpen(true);
           }}
+        />
+
+        <DemoBookingModal
+          isOpen={isDemoBookingOpen}
+          onClose={() => setIsDemoBookingOpen(false)}
+          resorts={resorts}
+          preselectedResort={demoBookingResort}
+          onProceedToEnquiry={(label) => handleOpenPlanEnquiry(label)}
         />
 
         <EnquiryModal

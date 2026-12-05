@@ -43,7 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-emerald-100 shadow-xs">
-      {/* Top Announcement Bar - With exact contact details from myholidayz.in */}
+      {/* Top Announcement Bar */}
       <div className="bg-[#15803D] text-white px-3 sm:px-4 py-1.5 text-xs">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 sm:gap-4 text-[11px] text-emerald-100 overflow-x-auto no-scrollbar py-0.5">
@@ -70,12 +70,14 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <span className="text-white font-semibold text-[10px] sm:text-[11px]">1,000+ Resorts · 195 Countries</span>
+            <span className="text-white font-semibold text-[10px] sm:text-[11px]">
+              1,000+ Resorts · 195 Countries
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Main Top Bar: [Brand Logo] — [Nav Links] — [CTAs + Mobile Hamburger] */}
+      {/* Main Top Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-4">
         {/* Zone 1: Brand Logo */}
         <Link
@@ -90,7 +92,7 @@ export const Header: React.FC<HeaderProps> = ({
           />
         </Link>
 
-        {/* Zone 2: Desktop clean multi-page nav links */}
+        {/* Zone 2: Desktop Multi-Page Nav Links */}
         <nav className="hidden md:flex items-center gap-2 lg:gap-4 text-sm">
           <NavLink to="/" className={navLinkClass} end>
             Home
@@ -99,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
             Membership Plans
           </NavLink>
           <NavLink to="/resorts" className={navLinkClass}>
-            Resorts ({`1,000+`})
+            Resorts (1,000+)
           </NavLink>
           <NavLink to="/destinations" className={navLinkClass}>
             Destinations
@@ -139,9 +141,9 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile Drawer Menu (Visible when hamburger is opened on mobile) */}
+      {/* Mobile Drawer Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-neutral-200 px-4 pt-3 pb-6 shadow-xl space-y-4 animate-in slide-in-from-top-2 duration-150">
+        <div className="md:hidden bg-white border-t border-neutral-200 px-4 pt-3 pb-6 shadow-xl space-y-4">
           <div className="space-y-1">
             <NavLink
               to="/"
@@ -172,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-[#15803D]" />
-                <span>Explore Resorts (1,000+ Across 195 Countries)</span>
+                <span>Explore Resorts & Brands</span>
               </div>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </NavLink>

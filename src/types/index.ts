@@ -50,9 +50,22 @@ export interface RoomType {
   upgradeFeePerNightINR: number;
 }
 
+export interface AffiliatedBrand {
+  id: string;
+  name: string;
+  shortCode: string;
+  tagline: string;
+  region: 'India & Asia' | 'Global Alliance' | 'Luxury Heritage' | 'Beach & Island';
+  propertyCount: string;
+  starTier: string;
+  accentColor: string;
+  sampleDestinations: string[];
+}
+
 export interface Resort {
   id: string;
   name: string;
+  affiliatedBrand?: string;
   location: string;
   city: string;
   state: string;

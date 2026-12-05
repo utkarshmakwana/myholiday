@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { Search, Calendar, Users, MapPin, Sparkles, ArrowRight, ShieldCheck, Phone, CheckCircle2 } from 'lucide-react';
-import { COMPANY_CONTACT } from '../data/mockData';
+import { Search, Calendar, Users, MapPin, Sparkles, ArrowRight, CheckCircle2, Ticket } from 'lucide-react';
 
 interface HeroProps {
   onExplorePlans: () => void;
   onExploreResorts: () => void;
   onSearch: (criteria: { destination: string; category: string }) => void;
+  onOpenDemoBooking?: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onExplorePlans, onExploreResorts, onSearch }) => {
+export const Hero: React.FC<HeroProps> = ({ onExplorePlans, onExploreResorts, onSearch, onOpenDemoBooking }) => {
   const [destination, setDestination] = useState('');
   const [category, setCategory] = useState('');
   const [month, setMonth] = useState('Dec 2026');
@@ -59,10 +59,10 @@ export const Hero: React.FC<HeroProps> = ({ onExplorePlans, onExploreResorts, on
               Lock in transparent, inflation-free holidays for the next 5 to 10 years with our Red & Purple Memberships. Enjoy 7 guaranteed nights every year across 1,000+ verified partner resorts and 1,000+ popular destinations across 195 countries worldwide.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1 sm:pt-2">
+            <div className="flex flex-wrap items-stretch sm:items-center gap-3 pt-1 sm:pt-2">
               <button
                 onClick={onExplorePlans}
-                className="w-full sm:w-auto px-6 py-3.5 text-xs sm:text-sm font-bold text-white bg-[#15803D] hover:bg-[#166534] active:scale-[0.98] rounded-lg transition-all shadow-lg shadow-emerald-900/40 flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-5 py-3.5 text-xs sm:text-sm font-bold text-white bg-[#15803D] hover:bg-[#166534] active:scale-[0.98] rounded-lg transition-all shadow-lg shadow-emerald-900/40 flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>View Membership Plans</span>
                 <ArrowRight className="w-4 h-4" />
@@ -70,10 +70,20 @@ export const Hero: React.FC<HeroProps> = ({ onExplorePlans, onExploreResorts, on
 
               <button
                 onClick={onExploreResorts}
-                className="w-full sm:w-auto px-6 py-3.5 text-xs sm:text-sm font-bold text-white bg-white/10 hover:bg-white/20 active:scale-[0.98] border border-white/30 rounded-lg backdrop-blur-xs transition-all text-center"
+                className="w-full sm:w-auto px-5 py-3.5 text-xs sm:text-sm font-bold text-white bg-white/10 hover:bg-white/20 active:scale-[0.98] border border-white/30 rounded-lg backdrop-blur-xs transition-all text-center cursor-pointer"
               >
                 Explore 1,000+ Resorts
               </button>
+
+              {onOpenDemoBooking && (
+                <button
+                  onClick={onOpenDemoBooking}
+                  className="w-full sm:w-auto px-5 py-3.5 text-xs sm:text-sm font-bold text-amber-950 bg-amber-300 hover:bg-amber-200 active:scale-[0.98] rounded-lg transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Ticket className="w-4 h-4" />
+                  <span>Try Demo Booking</span>
+                </button>
+              )}
             </div>
 
             {/* Quick trust checkmarks */}
@@ -132,27 +142,35 @@ export const Hero: React.FC<HeroProps> = ({ onExplorePlans, onExploreResorts, on
         {/* Quick Holiday Discovery Strip (myholidayz.in colors) */}
         <div className="mt-14 bg-white rounded-xl p-4 sm:p-5 text-neutral-800 shadow-xl border border-emerald-100">
           <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-center">
-            {/* Destination */}
+            {/* Searchable Destination */}
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-neutral-600 uppercase tracking-wider flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-[#15803D]" />
-                Destination
+                Search Destination
               </label>
-              <select
+              <input
+                type="text"
+                list="hero-destinations-list"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
-                className="w-full text-xs font-medium bg-neutral-50 border border-neutral-200 rounded-lg px-3 py-2.5 text-neutral-800 focus:outline-none focus:ring-1 focus:ring-[#15803D]"
-              >
-                <option value="">All Destinations (1,000+)</option>
-                <option value="Coorg">Coorg (Coffee Estates & Chalets)</option>
-                <option value="Munnar">Munnar (Tea Valley Sanctuaries)</option>
-                <option value="Andaman">Andaman (Havelock White Sand Beach)</option>
-                <option value="Goa">Goa (Candolim Plunge Villas)</option>
-                <option value="Manali">Manali (Solang Alpine Chalet)</option>
-                <option value="Udaipur">Udaipur (Heritage Haveli & Palaces)</option>
-                <option value="Bali">Bali (Ubud Rainforest Villas)</option>
-                <option value="Maldives">Maldives (Overwater Lagoon Villas)</option>
-              </select>
+                placeholder="Type Coorg, Goa, Bali, Dubai..."
+                className="w-full text-xs font-medium bg-neutral-50 border border-neutral-200 rounded-lg px-3 py-2.5 text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-[#15803D]"
+              />
+              <datalist id="hero-destinations-list">
+                <option value="Coorg" />
+                <option value="Munnar" />
+                <option value="Goa" />
+                <option value="Andaman" />
+                <option value="Manali" />
+                <option value="Udaipur" />
+                <option value="Jim Corbett" />
+                <option value="Jaipur" />
+                <option value="Kumarakom" />
+                <option value="Bali" />
+                <option value="Maldives" />
+                <option value="Phuket" />
+                <option value="Dubai" />
+              </datalist>
             </div>
 
             {/* Holiday Type */}

@@ -8,12 +8,12 @@ interface FooterProps {
   onOpenEnquiry?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onOpenEnquiry }) => {
+export const Footer: React.FC<FooterProps> = () => {
   return (
     <footer className="bg-[#0F172A] text-neutral-300 text-xs border-t border-emerald-900/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          {/* Brand & Exact Contact Info from myholidayz.in */}
+          {/* Brand & Exact Contact Info */}
           <div className="lg:col-span-2 space-y-4">
             <Link to="/" className="bg-white p-2.5 rounded-lg inline-block">
               <img
@@ -103,7 +103,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenEnquiry }) => {
               </li>
               <li>
                 <Link to="/resorts" className="hover:text-white transition-colors">
-                  Resorts Directory (1,000+)
+                  Resorts & Affiliated Brands
                 </Link>
               </li>
               <li>

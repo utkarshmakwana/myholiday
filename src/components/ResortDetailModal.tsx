@@ -1,19 +1,21 @@
 import React from 'react';
 import { Resort } from '../types';
-import { X, Star, MapPin, Check, Clock, Sparkles, Calendar, ArrowRight, ShieldCheck } from 'lucide-react';
+import { X, Star, MapPin, Check, Clock, ShieldCheck, Ticket, Building2 } from 'lucide-react';
 
 interface ResortDetailModalProps {
   resort: Resort | null;
   onClose: () => void;
   onRequestStay: (resort: Resort) => void;
   onEnquireResort: (resort: Resort) => void;
+  onDemoBook?: (resort: Resort) => void;
 }
 
 export const ResortDetailModal: React.FC<ResortDetailModalProps> = ({
   resort,
   onClose,
   onRequestStay,
-  onEnquireResort
+  onEnquireResort,
+  onDemoBook
 }) => {
   if (!resort) return null;
 
@@ -54,9 +56,17 @@ export const ResortDetailModal: React.FC<ResortDetailModalProps> = ({
               {resort.name}
             </h2>
 
-            <p className="text-xs sm:text-sm text-emerald-100 flex items-center gap-1.5 mt-1">
-              <MapPin className="w-3.5 h-3.5 text-[#4ade80]" />
-              {resort.location}, {resort.country}
+            <p className="text-xs sm:text-sm text-emerald-100 flex flex-wrap items-center gap-2 mt-1">
+              <span className="flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#4ade80]" />
+                {resort.location}, {resort.country}
+              </span>
+              {resort.affiliatedBrand && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/15 text-white text-[11px] font-semibold">
+                  <Building2 className="w-3 h-3 text-[#4ade80]" />
+                  {resort.affiliatedBrand}
+                </span>
+              )}
             </p>
           </div>
         </div>
@@ -160,12 +170,24 @@ export const ResortDetailModal: React.FC<ResortDetailModalProps> = ({
 
         {/* Modal Bottom Actions */}
         <div className="p-4 bg-neutral-50 border-t border-neutral-200 flex flex-wrap items-center justify-end gap-3 shrink-0">
+          {onDemoBook && (
+            <button
+              onClick={() => {
+                onDemoBook(resort);
+                onClose();
+              }}
+              className="px-4 py-2 text-xs font-bold text-amber-950 bg-amber-300 hover:bg-amber-200 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <Ticket className="w-3.5 h-3.5" />
+              <span>Try Demo Booking</span>
+            </button>
+          )}
           <button
             onClick={() => {
               onEnquireResort(resort);
               onClose();
             }}
-            className="px-4 py-2 text-xs font-bold text-neutral-700 hover:text-[#15803D] border border-neutral-300 rounded-lg bg-white hover:bg-neutral-100 transition-colors"
+            className="px-4 py-2 text-xs font-bold text-neutral-700 hover:text-[#15803D] border border-neutral-300 rounded-lg bg-white hover:bg-neutral-100 transition-colors cursor-pointer"
           >
             Enquire as Non-Member
           </button>
@@ -174,10 +196,9 @@ export const ResortDetailModal: React.FC<ResortDetailModalProps> = ({
               onRequestStay(resort);
               onClose();
             }}
-            className="px-5 py-2 text-xs font-bold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors flex items-center gap-1.5 shadow-xs"
+            className="px-5 py-2 text-xs font-bold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
           >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>Request Member Booking</span>
+            <span>Request Stay Booking</span>
           </button>
         </div>
       </div>

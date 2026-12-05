@@ -109,3 +109,4 @@ export const BenefitsPage: React.FC = () => {
     </div>
   );
 };
+
