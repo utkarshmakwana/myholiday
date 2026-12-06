@@ -17,7 +17,7 @@ export const Hero: React.FC<HeroProps> = ({ onExplorePlans, onExploreResorts, on
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSearch({ destination, category });
-    const el = document.getElementById('resorts-explorer-section');
+    const el = document.getElementById('destination-itinerary-section') || document.getElementById('resorts-explorer-section');
     el?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -157,6 +157,8 @@ export const Hero: React.FC<HeroProps> = ({ onExplorePlans, onExploreResorts, on
                 className="w-full text-xs font-medium bg-neutral-50 border border-neutral-200 rounded-lg px-3 py-2.5 text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-[#15803D]"
               />
               <datalist id="hero-destinations-list">
+                <option value="Bangalore" />
+                <option value="Goa" />
                 <option value="Coorg" />
                 <option value="Munnar" />
                 <option value="Wayanad" />

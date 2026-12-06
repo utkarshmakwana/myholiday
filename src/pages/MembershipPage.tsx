@@ -41,7 +41,7 @@ export const MembershipPage: React.FC<MembershipPageProps> = ({
             </h1>
 
             <p className="text-sm sm:text-base text-neutral-300 font-light leading-relaxed">
-              Lock in premium tariffs, enjoy guaranteed 7 nights annually, and explore 1,000+ verified 4-star and 5-star partner resorts across 195 countries with your family.
+              Lock in premium tariffs, enjoy guaranteed 7 nights annually, and explore 1,000+ verified 3-star and 4-star partner resorts across 195 countries with your family.
             </p>
 
             <div className="pt-2 flex flex-wrap gap-4 text-xs text-neutral-300">

@@ -40,7 +40,7 @@ export const ResortsPage: React.FC<ResortsPageProps> = ({
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-              Verified 4-Star & 5-Star Luxury Holiday Resorts
+              Verified 3-Star & 4-Star Partner Holiday Resorts
             </h1>
 
             <p className="text-sm sm:text-base text-neutral-300 font-light leading-relaxed">

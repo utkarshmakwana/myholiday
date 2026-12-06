@@ -17,35 +17,13 @@ export const COMPANY_CONTACT = {
 
 export const AFFILIATED_BRANDS: AffiliatedBrand[] = [
   {
-    id: 'brand-ihcl',
-    name: 'Taj & SeleQtions Alliance',
-    shortCode: 'IHCL',
-    tagline: 'Iconic Palaces, Safari Lodges & Luxury Resorts',
-    region: 'Luxury Heritage',
-    propertyCount: '110+ Properties',
-    starTier: '5-Star Luxury',
-    accentColor: 'from-amber-600 to-amber-800',
-    sampleDestinations: ['Udaipur', 'Goa', 'Coorg', 'Jaipur', 'Maldives']
-  },
-  {
-    id: 'brand-marriott',
-    name: 'Marriott & Westin Partners',
-    shortCode: 'MAR',
-    tagline: 'Global Resorts, Beachfront Retreats & Urban Sanctuaries',
-    region: 'Global Alliance',
-    propertyCount: '180+ Properties',
-    starTier: '5-Star Global',
-    accentColor: 'from-rose-700 to-red-900',
-    sampleDestinations: ['Goa', 'Mussoorie', 'Bali', 'Phuket', 'Dubai']
-  },
-  {
     id: 'brand-itc',
     name: 'ITC & WelcomHeritage',
     shortCode: 'ITC',
-    tagline: 'Responsible Luxury, Royal Havelis & Hill Estates',
+    tagline: 'Responsible Hospitality, Royal Havelis & Hill Estates',
     region: 'Luxury Heritage',
     propertyCount: '95+ Properties',
-    starTier: '4 & 5-Star',
+    starTier: '4-Star Heritage',
     accentColor: 'from-emerald-700 to-emerald-950',
     sampleDestinations: ['Munnar', 'Jaipur', 'Jim Corbett', 'Coorg', 'Shimla']
   },
@@ -56,7 +34,7 @@ export const AFFILIATED_BRANDS: AffiliatedBrand[] = [
     tagline: 'Contemporary Family Resorts & Scenic Hill Getaways',
     region: 'India & Asia',
     propertyCount: '140+ Properties',
-    starTier: '4 & 5-Star',
+    starTier: '4-Star Resort',
     accentColor: 'from-blue-700 to-indigo-900',
     sampleDestinations: ['Manali', 'Alibaug', 'Udaipur', 'Bangkok', 'Phuket']
   },
@@ -75,10 +53,10 @@ export const AFFILIATED_BRANDS: AffiliatedBrand[] = [
     id: 'brand-accor',
     name: 'Accor, Novotel & Mercure',
     shortCode: 'ACC',
-    tagline: 'Overwater Lagoons, Beachfront Clubs & City Resorts',
+    tagline: 'Lagoons, Beachfront Clubs & City Resorts',
     region: 'Beach & Island',
     propertyCount: '130+ Properties',
-    starTier: '4 & 5-Star',
+    starTier: '4-Star Resort',
     accentColor: 'from-purple-700 to-indigo-950',
     sampleDestinations: ['Maldives', 'Bali', 'Goa', 'Phuket', 'Kerala']
   },
@@ -88,10 +66,10 @@ export const AFFILIATED_BRANDS: AffiliatedBrand[] = [
     shortCode: 'STR',
     tagline: 'Curated Family Holiday Clubs Across Scenic India',
     region: 'India & Asia',
-    propertyCount: '85+ Properties',
-    starTier: '4-Star Resort',
+    propertyCount: '82+ Properties',
+    starTier: '3 & 4-Star',
     accentColor: 'from-teal-600 to-emerald-800',
-    sampleDestinations: ['Munnar', 'Ooty', 'Coorg', 'Andaman', 'Darjeeling']
+    sampleDestinations: ['Munnar', 'Ooty', 'Coorg', 'Wayanad', 'Darjeeling']
   },
   {
     id: 'brand-lemontree',
@@ -100,7 +78,7 @@ export const AFFILIATED_BRANDS: AffiliatedBrand[] = [
     tagline: 'Upscale Nature Sanctuaries & Beachside Retreats',
     region: 'India & Asia',
     propertyCount: '90+ Properties',
-    starTier: '4 & 5-Star',
+    starTier: '3 & 4-Star',
     accentColor: 'from-lime-600 to-green-800',
     sampleDestinations: ['Udaipur', 'Coorg', 'Andaman', 'Jim Corbett', 'Goa']
   }
@@ -234,14 +212,14 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-coorg-plantation',
     name: 'The Green Haven Plantation Resort & Spa',
-    affiliatedBrand: 'Taj & SeleQtions Alliance',
+    affiliatedBrand: 'ITC & WelcomHeritage',
     location: 'Madikeri, Coorg',
     city: 'Coorg',
     state: 'Karnataka',
     country: 'India',
     isInternational: false,
     category: 'Mountain & Hills',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_coorg_plantation_1794462695704.jpg',
     gallery: [
       '/assets/images/resort_coorg_plantation_1794462695704.jpg',
@@ -290,7 +268,7 @@ export const INITIAL_RESORTS: Resort[] = [
     country: 'India',
     isInternational: false,
     category: 'Mountain & Hills',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_munnar_tea_1794462696487.jpg',
     gallery: [
       '/assets/images/resort_munnar_tea_1794462696487.jpg',
@@ -339,7 +317,7 @@ export const INITIAL_RESORTS: Resort[] = [
     country: 'India',
     isInternational: false,
     category: 'Beach',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_andaman_beach_1794462696704.jpg',
     gallery: [
       '/assets/images/resort_andaman_beach_1794462696704.jpg',
@@ -381,14 +359,14 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-azure-horizon',
     name: 'Azure Horizon Beachfront Sanctuary',
-    affiliatedBrand: 'Marriott & Westin Partners',
+    affiliatedBrand: 'Accor, Novotel & Mercure',
     location: 'Candolim Beach, North Goa',
     city: 'Goa',
     state: 'Goa',
     country: 'India',
     isInternational: false,
     category: 'Beach',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_beachfront_villa_1794461557618.jpg',
     gallery: [
       '/assets/images/resort_beachfront_villa_1794461557618.jpg',
@@ -437,7 +415,7 @@ export const INITIAL_RESORTS: Resort[] = [
     country: 'India',
     isInternational: false,
     category: 'Mountain & Hills',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_mountain_retreat_1794461557865.jpg',
     gallery: [
       '/assets/images/resort_mountain_retreat_1794461557865.jpg',
@@ -479,14 +457,14 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-royal-haveli',
     name: 'Royal Haveli Grand Palace & Spa',
-    affiliatedBrand: 'Taj & SeleQtions Alliance',
+    affiliatedBrand: 'ITC & WelcomHeritage',
     location: 'Lake Pichola Outskirts, Udaipur',
     city: 'Udaipur',
     state: 'Rajasthan',
     country: 'India',
     isInternational: false,
     category: 'Heritage & Palace',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_heritage_palace_1794461557979.jpg',
     gallery: [
       '/assets/images/resort_heritage_palace_1794461557979.jpg',
@@ -535,7 +513,7 @@ export const INITIAL_RESORTS: Resort[] = [
     country: 'Indonesia',
     isInternational: true,
     category: 'Tropical Island',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_bali_jungle_1794462696707.jpg',
     gallery: [
       '/assets/images/resort_bali_jungle_1794462696707.jpg',
@@ -584,7 +562,7 @@ export const INITIAL_RESORTS: Resort[] = [
     country: 'Maldives',
     isInternational: true,
     category: 'Tropical Island',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_island_overwater_1794461557821.jpg',
     gallery: [
       '/assets/images/resort_island_overwater_1794461557821.jpg',
@@ -594,7 +572,7 @@ export const INITIAL_RESORTS: Resort[] = [
     amenities: [
       'Direct Lagoon Access Deck',
       'Glass Floor Living Panels',
-      'PADI 5-Star Dive Centre',
+      'PADI Certified Dive Centre',
       'Overwater Cocktail Bar',
       'Speedboat Airport Transfers',
       'Sunset Dolphin Cruise',
@@ -626,14 +604,14 @@ export const INITIAL_RESORTS: Resort[] = [
   {
     id: 'resort-vista-grand',
     name: 'The Vista Grand Cliffside Sanctuary',
-    affiliatedBrand: 'Marriott & Westin Partners',
+    affiliatedBrand: 'Radisson & Country Inn',
     location: 'Kata Noi Beach, Phuket',
     city: 'Phuket',
     state: 'Phuket Province',
     country: 'Thailand',
     isInternational: true,
     category: 'Beach',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/hero_luxury_resort_1794461557327.jpg',
     gallery: [
       '/assets/images/hero_luxury_resort_1794461557327.jpg',
@@ -682,7 +660,7 @@ export const INITIAL_RESORTS: Resort[] = [
     country: 'India',
     isInternational: false,
     category: 'Mountain & Hills',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_mountain_retreat_1794461557865.jpg',
     gallery: [
       '/assets/images/resort_mountain_retreat_1794461557865.jpg',
@@ -723,7 +701,7 @@ export const INITIAL_RESORTS: Resort[] = [
     country: 'India',
     isInternational: false,
     category: 'Heritage & Palace',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_heritage_palace_1794461557979.jpg',
     gallery: [
       '/assets/images/resort_heritage_palace_1794461557979.jpg'
@@ -755,7 +733,7 @@ export const INITIAL_RESORTS: Resort[] = [
     country: 'India',
     isInternational: false,
     category: 'Spa & Wellness',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_munnar_tea_1794462696487.jpg',
     gallery: [
       '/assets/images/resort_munnar_tea_1794462696487.jpg'
@@ -787,7 +765,7 @@ export const INITIAL_RESORTS: Resort[] = [
     country: 'United Arab Emirates',
     isInternational: true,
     category: 'Beach',
-    starRating: 5,
+    starRating: 4,
     coverImage: '/assets/images/resort_beachfront_villa_1794461557618.jpg',
     gallery: [
       '/assets/images/resort_beachfront_villa_1794461557618.jpg'

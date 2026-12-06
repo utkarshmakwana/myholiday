@@ -1,5 +1,6 @@
 import React from 'react';
 import { DestinationCatalogues } from '../components/DestinationCatalogues';
+import { DestinationItineraryPlanner } from '../components/DestinationItineraryPlanner';
 import { CustomHolidayForm } from '../components/CustomHolidayForm';
 import { Lead } from '../types';
 import { Compass, Globe2, TreePine, Landmark, Baby, MapPin } from 'lucide-react';
@@ -60,6 +61,9 @@ export const DestinationsPage: React.FC<DestinationsPageProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Interactive Destination Itinerary & Sightseeing Planner */}
+      <DestinationItineraryPlanner onAddLead={onAddLead} />
 
       {/* Main Catalogues Component */}
       <DestinationCatalogues onOpenEnquiry={onOpenEnquiry} />

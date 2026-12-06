@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Hero } from '../components/Hero';
+import { DestinationItineraryPlanner } from '../components/DestinationItineraryPlanner';
 import { MembershipPlans } from '../components/MembershipPlans';
 import { HowMembershipWorks } from '../components/HowMembershipWorks';
 import { AffiliatedBrands } from '../components/AffiliatedBrands';
@@ -61,6 +62,12 @@ export const HomePage: React.FC<HomePageProps> = ({
           });
         }}
         onOpenDemoBooking={() => onDemoBook(resorts[0])}
+      />
+
+      {/* 1.5 Destination Itinerary, Sightseeing (Kms & Timings) & Date Concierge */}
+      <DestinationItineraryPlanner
+        selectedDestinationFromHero={heroSearchCriteria.destination}
+        onAddLead={onAddLead}
       />
 
       {/* 2. Featured Membership Plans */}
