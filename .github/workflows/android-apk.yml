@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -25,7 +28,7 @@ jobs:
 
       - name: Install dependencies & build web bundle
         run: |
-          npm ci
+          npm install --legacy-peer-deps
           npm run build
           npx cap sync android
 
@@ -34,9 +37,22 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../MyHoliday-App-debug.apk
 
       - name: Upload MyHoliday APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MyHoliday-App-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: MyHoliday-App-debug.apk
+
+      - name: Publish Direct APK Download Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: MyHoliday Android APK (Latest)
+          body: |
+            Direct APK download for **MyHoliday Android App** (with Mobile OTP auto-fill test login, Digital Member Card, Destination Itineraries, and Admin Operations).
+          files: MyHoliday-App-debug.apk
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
