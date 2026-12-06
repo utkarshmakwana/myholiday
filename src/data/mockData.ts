@@ -1,4 +1,5 @@
 import { MembershipPlan, Resort, AffiliatedBrand, MemberUser, BookingRequest, Lead, HolidayPackage, EntitlementLedgerEntry, SupportTicket } from '../types';
+import { STERLING_PARTNER_RESORTS } from './sterlingResorts';
 
 export const COMPANY_CONTACT = {
   brandName: 'MyHoliday',
@@ -807,7 +808,8 @@ export const INITIAL_RESORTS: Resort[] = [
     checkInTime: '15:00',
     checkOutTime: '12:00',
     nearbyAttractions: ['Aquaventure Waterpark (3 km)', 'Dubai Marina (9 km)', 'Burj Khalifa (22 km)']
-  }
+  },
+  ...STERLING_PARTNER_RESORTS
 ];
 
 export const INITIAL_MEMBER: MemberUser = {

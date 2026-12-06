@@ -37,6 +37,7 @@ export const ResortExplorer: React.FC<ResortExplorerProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>(initialFilter?.destination || '');
   const [brandFilter, setBrandFilter] = useState<string>(selectedBrandFilter || '');
   const [viewMode, setViewMode] = useState<'cards' | 'list'>('cards');
+  const [showAll, setShowAll] = useState<boolean>(false);
 
   useEffect(() => {
     if (initialFilter) {
@@ -51,10 +52,14 @@ export const ResortExplorer: React.FC<ResortExplorerProps> = ({
 
   useEffect(() => {
     setBrandFilter(selectedBrandFilter || '');
+    setShowAll(false);
   }, [selectedBrandFilter]);
 
   const categories = ['All', 'Mountain & Hills', 'Beach', 'Heritage & Palace', 'Tropical Island', 'Spa & Wellness'];
-  const quickDestinations = ['Coorg', 'Munnar', 'Goa', 'Udaipur', 'Jaipur', 'Jim Corbett', 'Andaman', 'Bali', 'Maldives', 'Dubai'];
+  const quickDestinations = [
+    'Coorg', 'Munnar', 'Wayanad', 'Ooty', 'Kodaikanal', 'Goa', 'Udaipur', 'Jaipur',
+    'Rishikesh', 'Jim Corbett', 'Darjeeling', 'Ayodhya', 'Varanasi', 'Bali', 'Maldives', 'Dubai'
+  ];
 
   const filteredResorts = resorts.filter((r) => {
     if (scopeFilter === 'domestic' && r.isInternational) return false;
@@ -77,11 +82,15 @@ export const ResortExplorer: React.FC<ResortExplorerProps> = ({
     return true;
   });
 
+  const initialLimit = viewMode === 'cards' ? 12 : 20;
+  const displayedResorts = showAll ? filteredResorts : filteredResorts.slice(0, initialLimit);
+
   const clearAllFilters = () => {
     setSearchQuery('');
     setActiveCategory('All');
     setScopeFilter('all');
     setBrandFilter('');
+    setShowAll(false);
     onClearBrandFilter?.();
   };
 
@@ -269,7 +278,7 @@ export const ResortExplorer: React.FC<ResortExplorerProps> = ({
         ) : viewMode === 'cards' ? (
           /* CARDS VIEW */
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {filteredResorts.map((resort) => (
+            {displayedResorts.map((resort) => (
               <div
                 key={resort.id}
                 className="group bg-white rounded-2xl border border-neutral-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
@@ -387,7 +396,7 @@ export const ResortExplorer: React.FC<ResortExplorerProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-200">
-                  {filteredResorts.map((resort) => (
+                  {displayedResorts.map((resort) => (
                     <tr key={resort.id} className="hover:bg-emerald-50/40 transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
@@ -452,6 +461,20 @@ export const ResortExplorer: React.FC<ResortExplorerProps> = ({
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* Show All / Show Fewer Toggle */}
+        {filteredResorts.length > initialLimit && (
+          <div className="mt-8 text-center">
+            <button
+              onClick={() => setShowAll(!showAll)}
+              className="px-6 py-2.5 bg-white hover:bg-emerald-50 text-[#15803D] border border-emerald-300 rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            >
+              {showAll
+                ? `Show Fewer Properties`
+                : `Show All ${filteredResorts.length} Properties (Showing ${displayedResorts.length})`}
+            </button>
           </div>
         )}
       </div>
