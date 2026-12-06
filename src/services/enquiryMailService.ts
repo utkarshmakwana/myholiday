@@ -1,3 +1,5 @@
+import { supabase } from '../lib/supabase';
+
 export interface EnquiryPayload {
   enquiryNumber: string;
   fullName: string;
@@ -48,6 +50,31 @@ export async function sendEnquiryEmail(payload: EnquiryPayload): Promise<MailSen
     'Submission Source': payload.source || 'Website Form (myholidayz.in)',
     'Timestamp IST': new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
   };
+
+  // Persist lead to Supabase (non-blocking)
+  supabase
+    .from('leads')
+    .insert({
+      enquiry_number: payload.enquiryNumber,
+      name: payload.fullName,
+      phone: payload.phone,
+      email: payload.email,
+      city: payload.city || 'Bengaluru',
+      interested_plan: payload.interestedPlan,
+      preferred_destination: payload.preferredDestination || 'Flexible',
+      budget_range: payload.budgetRange || 'Standard',
+      source: payload.source || 'Website / Android App',
+      status: 'New enquiry',
+      priority: 'High',
+      notes: [
+        `Travel Date: ${payload.travelDate || 'Flexible'}`,
+        `Guests: ${payload.adults || '2'} Adults, ${payload.children || '0'} Children`,
+        payload.specialRequests || ''
+      ].filter(Boolean)
+    })
+    .then(({ error }) => {
+      if (error) console.warn('Supabase lead insert notice:', error.message);
+    });
 
   try {
     const response = await fetch(`https://formsubmit.co/ajax/${PRIMARY_ENQUIRY_EMAIL}`, {

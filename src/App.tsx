@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
-import { Sparkles, MessageCircle } from 'lucide-react';
+import { BrowserRouter, Routes, Route, Navigate, Link, NavLink } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
+import { Sparkles, MessageCircle, Home, Compass, Building2, CreditCard } from 'lucide-react';
 import {
   MembershipPlan,
   Resort,
@@ -31,6 +32,7 @@ import { DestinationsPage } from './pages/DestinationsPage';
 import { BenefitsPage } from './pages/BenefitsPage';
 import { ContactPage } from './pages/ContactPage';
 import { AIPlannerPage } from './pages/AIPlannerPage';
+import { MemberAppPage } from './pages/MemberAppPage';
 
 export function App() {
   // Core Business Entities State
@@ -57,6 +59,8 @@ export function App() {
 
   // UI Toast State
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const isNativeAndroid = Capacitor.isNativePlatform();
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -173,6 +177,10 @@ export function App() {
                 />
               }
             />
+            <Route
+              path="/member-app"
+              element={<MemberAppPage resorts={resorts} />}
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
@@ -248,6 +256,57 @@ export function App() {
             setIsEnquiryModalOpen(true);
           }}
         />
+
+        {/* Native Android App Bottom Navigation Bar */}
+        {isNativeAndroid && (
+          <nav className="sticky bottom-0 z-50 bg-white border-t border-neutral-200 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-lg">
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-bold ${
+                  isActive ? 'text-[#15803D] bg-emerald-50' : 'text-neutral-600'
+                }`
+              }
+            >
+              <Home className="w-4 h-4 mb-0.5" />
+              <span>Home</span>
+            </NavLink>
+            <NavLink
+              to="/destinations"
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-bold ${
+                  isActive ? 'text-[#15803D] bg-emerald-50' : 'text-neutral-600'
+                }`
+              }
+            >
+              <Compass className="w-4 h-4 mb-0.5" />
+              <span>Itineraries</span>
+            </NavLink>
+            <NavLink
+              to="/resorts"
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-bold ${
+                  isActive ? 'text-[#15803D] bg-emerald-50' : 'text-neutral-600'
+                }`
+              }
+            >
+              <Building2 className="w-4 h-4 mb-0.5" />
+              <span>Resorts</span>
+            </NavLink>
+            <NavLink
+              to="/member-app"
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-bold ${
+                  isActive ? 'text-[#15803D] bg-emerald-50' : 'text-neutral-600'
+                }`
+              }
+            >
+              <CreditCard className="w-4 h-4 mb-0.5" />
+              <span>Member Card</span>
+            </NavLink>
+          </nav>
+        )}
       </div>
     </BrowserRouter>
   );
