@@ -34,18 +34,18 @@ jobs:
         working-directory: expo-app
         run: npx expo prebuild --platform android --non-interactive
 
-      - name: Build Debug APK
+      - name: Build Standalone Release APK (Embedded JS Bundle)
         working-directory: expo-app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../../MyHoliday-Expo-debug.apk
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../../MyHoliday-App.apk
 
       - name: Upload Expo APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MyHoliday-Expo-debug
-          path: MyHoliday-Expo-debug.apk
+          name: MyHoliday-App
+          path: MyHoliday-App.apk
 
       - name: Publish Direct Expo APK Release
         uses: softprops/action-gh-release@v2
@@ -53,8 +53,8 @@ jobs:
           tag_name: latest-expo-apk
           name: MyHoliday Expo Android APK (Latest)
           body: |
-            Direct APK download for **MyHoliday Expo Android App** (Mobile OTP Auto-Fill Test Login, Digital Member Card, Destination Itineraries, Membership Plans, and Admin Operations).
-          files: MyHoliday-Expo-debug.apk
+            Standalone Release APK for **MyHoliday Android App** (embedded JS bundle — opens directly without Metro, with MyHoliday logo icon, internal logos, Mobile OTP auto-fill test login, Digital Member Card, Destination Itineraries, and Admin Operations).
+          files: MyHoliday-App.apk
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

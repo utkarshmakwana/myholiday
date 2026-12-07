@@ -9,7 +9,8 @@ import {
   StyleSheet,
   ActivityIndicator,
   Alert,
-  StatusBar
+  StatusBar,
+  Image
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase, MemberRow } from './src/lib/supabase';
@@ -18,6 +19,8 @@ import {
   EXPO_AFFILIATED_BRANDS,
   EXPO_ITINERARIES
 } from './src/data/appData';
+
+const MYHOLIDAY_LOGO = require('./assets/myholiday-logo.png');
 
 type MainTab = 'member' | 'itinerary' | 'plans' | 'brands';
 
@@ -262,9 +265,14 @@ export default function App() {
 
       {/* Top App Header */}
       <View style={styles.topHeader}>
-        <View>
-          <Text style={styles.brandTitle}>MyHoliday</Text>
-          <Text style={styles.brandSub}>myholidayz.in · 1,000+ Resorts · 195 Countries</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={styles.headerLogoBadge}>
+            <Image source={MYHOLIDAY_LOGO} style={styles.headerLogoImg} resizeMode="contain" />
+          </View>
+          <View>
+            <Text style={styles.brandTitle}>MyHoliday</Text>
+            <Text style={styles.brandSub}>1,000+ Resorts · 195 Countries</Text>
+          </View>
         </View>
         {member && (
           <TouchableOpacity onPress={handleLogout} style={styles.logoutPill}>
@@ -279,7 +287,10 @@ export default function App() {
           <View style={styles.section}>
             {!member ? (
               <View style={styles.card}>
-                <Text style={styles.cardHeading}>Member & Admin Login</Text>
+                <View style={styles.loginLogoWrap}>
+                  <Image source={MYHOLIDAY_LOGO} style={styles.loginLogoImg} resizeMode="contain" />
+                </View>
+                <Text style={[styles.cardHeading, { textAlign: 'center' }]}>Member & Admin Login</Text>
                 <Text style={styles.muted}>
                   Sign in with Mobile OTP (auto-filled random test OTP) or Membership ID & PIN.
                 </Text>
@@ -455,7 +466,9 @@ export default function App() {
                     ]}
                   >
                     <View style={styles.memberCardTop}>
-                      <Text style={styles.memberCardBrand}>MY HOLIDAY</Text>
+                      <View style={styles.cardLogoBadge}>
+                        <Image source={MYHOLIDAY_LOGO} style={styles.cardLogoImg} resizeMode="contain" />
+                      </View>
                       <View style={styles.tierBadge}>
                         <Text style={styles.tierBadgeText}>
                           {member.tier_color === 'red' ? 'RED PRIVILEGE' : 'PURPLE ELITE'}
@@ -722,8 +735,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between'
   },
-  brandTitle: { color: '#fff', fontSize: 20, fontWeight: '900' },
-  brandSub: { color: '#BBF7D0', fontSize: 11 },
+  brandTitle: { color: '#fff', fontSize: 18, fontWeight: '900' },
+  brandSub: { color: '#BBF7D0', fontSize: 10 },
+  headerLogoBadge: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 4
+  },
+  headerLogoImg: { width: 88, height: 28 },
+  loginLogoWrap: { alignItems: 'center', marginBottom: 6 },
+  loginLogoImg: { width: 150, height: 46 },
+  cardLogoBadge: {
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4
+  },
+  cardLogoImg: { width: 92, height: 28 },
   logoutPill: {
     backgroundColor: 'rgba(255,255,255,0.2)',
     paddingHorizontal: 12,
