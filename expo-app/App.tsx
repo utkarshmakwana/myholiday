@@ -10,10 +10,10 @@ import {
   Alert,
   StatusBar,
   Image,
-  Platform
+  Platform,
+  Linking
 } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase, MemberRow } from './src/lib/supabase';
 import {
@@ -36,8 +36,8 @@ export default function App() {
 
 function MainApp() {
   const insets = useSafeAreaInsets();
-  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0) + 10;
-  const bottomPadding = Math.max(insets.bottom, 12);
+  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 36) : 0) + 12;
+  const bottomPadding = Math.max(insets.bottom, 14);
 
   const [activeTab, setActiveTab] = useState<MainTab>('member');
 
@@ -73,24 +73,37 @@ function MainApp() {
       if (savedId) loadMemberById(savedId);
     });
 
-    // Automatic OTA Update Check on App Launch
-    async function checkOtaUpdate() {
-      if (__DEV__) return;
+    // Check for latest release update on GitHub
+    async function checkAppUpdate() {
       try {
-        const update = await Updates.checkForUpdateAsync();
-        if (update.isAvailable) {
-          await Updates.fetchUpdateAsync();
+        const res = await fetch('https://api.github.com/repos/utkarshmakwana/myholiday/releases/tags/latest-expo-apk');
+        if (!res.ok) return;
+        const release = await res.json();
+        const apkAsset = (release.assets || []).find((a: any) => a.name === 'MyHoliday-App.apk');
+        const lastSeen = await AsyncStorage.getItem('myholiday_apk_updated_at');
+        if (apkAsset?.updated_at && lastSeen && lastSeen !== apkAsset.updated_at) {
           Alert.alert(
-            'Update Ready',
-            'A new version of MyHoliday has been downloaded.',
-            [{ text: 'Restart & Apply', onPress: () => Updates.reloadAsync() }]
+            'New App Update Available',
+            'A newer version of MyHoliday is ready to install.',
+            [
+              { text: 'Later', style: 'cancel' },
+              {
+                text: 'Download Update',
+                onPress: () => {
+                  AsyncStorage.setItem('myholiday_apk_updated_at', apkAsset.updated_at);
+                  Linking.openURL(apkAsset.browser_download_url);
+                }
+              }
+            ]
           );
+        } else if (apkAsset?.updated_at && !lastSeen) {
+          await AsyncStorage.setItem('myholiday_apk_updated_at', apkAsset.updated_at);
         }
       } catch {
-        // Silent fallback when offline or OTA endpoint not yet configured
+        // Offline safe
       }
     }
-    checkOtaUpdate();
+    checkAppUpdate();
   }, []);
 
   const loadMemberById = async (mId: string) => {
@@ -356,6 +369,7 @@ function MainApp() {
                         value={mobile}
                         onChangeText={setMobile}
                         placeholder="e.g. 9820012345"
+                        placeholderTextColor="#6B7280"
                         keyboardType="phone-pad"
                         style={[styles.input, { flex: 1 }]}
                       />
@@ -380,6 +394,7 @@ function MainApp() {
                       value={otpInput}
                       onChangeText={setOtpInput}
                       placeholder="Tap Send Test OTP"
+                      placeholderTextColor="#6B7280"
                       keyboardType="number-pad"
                       maxLength={6}
                       style={[styles.input, styles.otpInput]}
@@ -426,6 +441,7 @@ function MainApp() {
                       value={memberIdInput}
                       onChangeText={setMemberIdInput}
                       placeholder="MYH-PUR-5028"
+                      placeholderTextColor="#6B7280"
                       autoCapitalize="characters"
                       style={styles.input}
                     />
@@ -434,6 +450,7 @@ function MainApp() {
                       value={pinInput}
                       onChangeText={setPinInput}
                       placeholder="1234"
+                      placeholderTextColor="#6B7280"
                       secureTextEntry
                       keyboardType="number-pad"
                       style={styles.input}
@@ -676,17 +693,19 @@ function MainApp() {
                     value={checkInDate}
                     onChangeText={setCheckInDate}
                     placeholder="Check-In (YYYY-MM-DD)"
+                    placeholderTextColor="#6B7280"
                     style={styles.input}
                   />
                   <TextInput
                     value={checkOutDate}
                     onChangeText={setCheckOutDate}
                     placeholder="Check-Out (YYYY-MM-DD)"
+                    placeholderTextColor="#6B7280"
                     style={styles.input}
                   />
-                  <TextInput value={reqName} onChangeText={setReqName} placeholder="Full Name *" style={styles.input} />
-                  <TextInput value={reqPhone} onChangeText={setReqPhone} placeholder="Mobile (WhatsApp) *" style={styles.input} />
-                  <TextInput value={reqEmail} onChangeText={setReqEmail} placeholder="Email Address" style={styles.input} />
+                  <TextInput value={reqName} onChangeText={setReqName} placeholder="Full Name *" placeholderTextColor="#6B7280" style={styles.input} />
+                  <TextInput value={reqPhone} onChangeText={setReqPhone} placeholder="Mobile (WhatsApp) *" placeholderTextColor="#6B7280" style={styles.input} />
+                  <TextInput value={reqEmail} onChangeText={setReqEmail} placeholder="Email Address" placeholderTextColor="#6B7280" style={styles.input} />
                   <TouchableOpacity onPress={handleShareItineraryDates} style={[styles.primaryBtn, { backgroundColor: '#DC2626' }]}>
                     <Text style={styles.primaryBtnText}>Share Dates & Get Property List</Text>
                   </TouchableOpacity>
