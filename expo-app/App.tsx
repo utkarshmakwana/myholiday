@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  SafeAreaView,
   ScrollView,
   View,
   Text,
@@ -10,8 +9,11 @@ import {
   ActivityIndicator,
   Alert,
   StatusBar,
-  Image
+  Image,
+  Platform
 } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase, MemberRow } from './src/lib/supabase';
 import {
@@ -25,6 +27,18 @@ const MYHOLIDAY_LOGO = require('./assets/myholiday-logo.png');
 type MainTab = 'member' | 'itinerary' | 'plans' | 'brands';
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <MainApp />
+    </SafeAreaProvider>
+  );
+}
+
+function MainApp() {
+  const insets = useSafeAreaInsets();
+  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0) + 10;
+  const bottomPadding = Math.max(insets.bottom, 12);
+
   const [activeTab, setActiveTab] = useState<MainTab>('member');
 
   // Auth & Member State
@@ -58,6 +72,25 @@ export default function App() {
     AsyncStorage.getItem('myholiday_member_id').then((savedId) => {
       if (savedId) loadMemberById(savedId);
     });
+
+    // Automatic OTA Update Check on App Launch
+    async function checkOtaUpdate() {
+      if (__DEV__) return;
+      try {
+        const update = await Updates.checkForUpdateAsync();
+        if (update.isAvailable) {
+          await Updates.fetchUpdateAsync();
+          Alert.alert(
+            'Update Ready',
+            'A new version of MyHoliday has been downloaded.',
+            [{ text: 'Restart & Apply', onPress: () => Updates.reloadAsync() }]
+          );
+        }
+      } catch {
+        // Silent fallback when offline or OTA endpoint not yet configured
+      }
+    }
+    checkOtaUpdate();
   }, []);
 
   const loadMemberById = async (mId: string) => {
@@ -260,18 +293,18 @@ export default function App() {
   const activeGuide = EXPO_ITINERARIES.find((d) => d.id === selectedDestId) || EXPO_ITINERARIES[0];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.safeArea}>
       <StatusBar barStyle="light-content" />
 
-      {/* Top App Header */}
-      <View style={styles.topHeader}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      {/* Top App Header with Android StatusBar Safe Padding */}
+      <View style={[styles.topHeader, { paddingTop: topPadding }]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
           <View style={styles.headerLogoBadge}>
             <Image source={MYHOLIDAY_LOGO} style={styles.headerLogoImg} resizeMode="contain" />
           </View>
-          <View>
-            <Text style={styles.brandTitle}>MyHoliday</Text>
-            <Text style={styles.brandSub}>1,000+ Resorts · 195 Countries</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.brandTitle} numberOfLines={1}>MyHoliday</Text>
+            <Text style={styles.brandSub} numberOfLines={1}>1,000+ Resorts · 195 Countries</Text>
           </View>
         </View>
         {member && (
@@ -702,8 +735,8 @@ export default function App() {
         )}
       </ScrollView>
 
-      {/* Bottom Tab Bar */}
-      <View style={styles.bottomNav}>
+      {/* Bottom Tab Bar with Gesture Navigation Safe Padding */}
+      <View style={[styles.bottomNav, { paddingBottom: bottomPadding }]}>
         {(
           [
             { id: 'member', label: 'Member Card' },
@@ -721,7 +754,7 @@ export default function App() {
           </TouchableOpacity>
         ))}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
