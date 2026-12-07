@@ -60,8 +60,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish Automatic OTA Update (if EXPO_TOKEN is set)
-        if: ${{ secrets.EXPO_TOKEN != '' }}
         working-directory: expo-app
-        run: npx eas-cli@latest update --branch production --message "Auto OTA update (${{ github.sha }})" --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "$EXPO_TOKEN" ]; then
+            npx eas-cli@latest update --branch production --message "Auto OTA update (${{ github.sha }})" --non-interactive
+          else
+            echo "EXPO_TOKEN not set in GitHub Secrets; skipping EAS OTA push."
+          fi
