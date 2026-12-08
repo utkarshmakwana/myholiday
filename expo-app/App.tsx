@@ -13,7 +13,7 @@ import {
   Platform,
   Linking
 } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase, MemberRow } from './src/lib/supabase';
 import {
@@ -23,25 +23,21 @@ import {
 } from './src/data/appData';
 
 const MYHOLIDAY_LOGO = require('./assets/myholiday-logo.png');
-const CURRENT_APP_VERSION = '1.0.2';
-const CURRENT_BUILD_CODE = 3;
+const CURRENT_APP_VERSION = '1.0.3';
+const CURRENT_BUILD_CODE = 4;
 const DEFAULT_APK_URL = 'https://github.com/utkarshmakwana/myholiday/releases/download/latest-expo-apk/MyHoliday-App.apk';
 
 type MainTab = 'member' | 'itinerary' | 'plans' | 'brands' | 'profile';
 
 export default function App() {
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <MainApp />
     </SafeAreaProvider>
   );
 }
 
 function MainApp() {
-  const insets = useSafeAreaInsets();
-  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 34) : 0) + 6;
-  const bottomPadding = Math.max(insets.bottom, 14);
-
   const [activeTab, setActiveTab] = useState<MainTab>('member');
 
   // Live OTA State
@@ -358,22 +354,25 @@ function MainApp() {
     <View style={styles.safeArea}>
       <StatusBar barStyle="light-content" />
 
-      {/* Top Announcement Bar + Clean Website-Style Header */}
-      <View style={[styles.topStrip, { paddingTop: topPadding }]}>
-        <Text style={styles.topStripText} numberOfLines={1}>
-          +91 73533 33701 · {liveAnnouncement}
-        </Text>
-      </View>
+      {/* Native Top SafeAreaView for Android Status Bar / Notch */}
+      <SafeAreaView edges={['top']} style={{ backgroundColor: '#15803D' }}>
+        <View style={styles.topStrip}>
+          <Text style={styles.topStripText} numberOfLines={1}>
+            +91 73533 33701 · {liveAnnouncement}
+          </Text>
+        </View>
+      </SafeAreaView>
 
       <View style={styles.mainHeader}>
         <Image source={MYHOLIDAY_LOGO} style={styles.headerLogoImg} resizeMode="contain" />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <TouchableOpacity
-            onPress={() => setActiveTab('profile')}
+            onPress={() => checkLiveOtaUpdate(true)}
+            disabled={isCheckingOta}
             style={styles.updateHeaderPill}
           >
             <Text style={styles.updateHeaderText}>
-              {otaUpdateAvailable ? 'Update Ready' : `v${CURRENT_APP_VERSION}`}
+              {isCheckingOta ? 'Checking...' : otaUpdateAvailable ? 'Update Now' : `Update (v${CURRENT_APP_VERSION})`}
             </Text>
           </TouchableOpacity>
           {member && (
@@ -927,26 +926,28 @@ function MainApp() {
         </View>
       </ScrollView>
 
-      {/* Bottom Tab Bar with Gesture Navigation Safe Padding */}
-      <View style={[styles.bottomNav, { paddingBottom: bottomPadding }]}>
-        {(
-          [
-            { id: 'member', label: 'Card' },
-            { id: 'itinerary', label: 'Itineraries' },
-            { id: 'plans', label: 'Plans' },
-            { id: 'brands', label: 'Brands' },
-            { id: 'profile', label: 'Profile' }
-          ] as const
-        ).map((tab) => (
-          <TouchableOpacity
-            key={tab.id}
-            onPress={() => setActiveTab(tab.id)}
-            style={[styles.navItem, activeTab === tab.id && styles.navItemActive]}
-          >
-            <Text style={[styles.navText, activeTab === tab.id && styles.navTextActive]}>{tab.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      {/* Native Bottom SafeAreaView for Android Gesture / Navigation Bar */}
+      <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#FFFFFF' }}>
+        <View style={styles.bottomNav}>
+          {(
+            [
+              { id: 'member', label: 'Card' },
+              { id: 'itinerary', label: 'Itineraries' },
+              { id: 'plans', label: 'Plans' },
+              { id: 'brands', label: 'Brands' },
+              { id: 'profile', label: 'Profile' }
+            ] as const
+          ).map((tab) => (
+            <TouchableOpacity
+              key={tab.id}
+              onPress={() => setActiveTab(tab.id)}
+              style={[styles.navItem, activeTab === tab.id && styles.navItemActive]}
+            >
+              <Text style={[styles.navText, activeTab === tab.id && styles.navTextActive]}>{tab.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </SafeAreaView>
     </View>
   );
 }
@@ -956,6 +957,7 @@ const styles = StyleSheet.create({
   topStrip: {
     backgroundColor: '#15803D',
     paddingHorizontal: 14,
+    paddingTop: 6,
     paddingBottom: 6
   },
   topStripText: {
