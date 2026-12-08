@@ -23,8 +23,11 @@ import {
 } from './src/data/appData';
 
 const MYHOLIDAY_LOGO = require('./assets/myholiday-logo.png');
+const CURRENT_APP_VERSION = '1.0.2';
+const CURRENT_BUILD_CODE = 3;
+const DEFAULT_APK_URL = 'https://github.com/utkarshmakwana/myholiday/releases/download/latest-expo-apk/MyHoliday-App.apk';
 
-type MainTab = 'member' | 'itinerary' | 'plans' | 'brands';
+type MainTab = 'member' | 'itinerary' | 'plans' | 'brands' | 'profile';
 
 export default function App() {
   return (
@@ -36,10 +39,22 @@ export default function App() {
 
 function MainApp() {
   const insets = useSafeAreaInsets();
-  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 36) : 0) + 12;
+  const topPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 34) : 0) + 6;
   const bottomPadding = Math.max(insets.bottom, 14);
 
   const [activeTab, setActiveTab] = useState<MainTab>('member');
+
+  // Live OTA State
+  const [liveAnnouncement, setLiveAnnouncement] = useState<string>('1,000+ Resorts · 195 Countries');
+  const [latestRemoteVersion, setLatestRemoteVersion] = useState<string>(CURRENT_APP_VERSION);
+  const [otaRevision, setOtaRevision] = useState<number>(1);
+  const [otaReleaseNotes, setOtaReleaseNotes] = useState<string>(
+    'Clean mobile header & footer, Profile tab with Live OTA Update & App Updater.'
+  );
+  const [otaApkUrl, setOtaApkUrl] = useState<string>(DEFAULT_APK_URL);
+  const [otaUpdateAvailable, setOtaUpdateAvailable] = useState<boolean>(false);
+  const [isCheckingOta, setIsCheckingOta] = useState<boolean>(false);
+  const [lastOtaChecked, setLastOtaChecked] = useState<string>('Just now');
 
   // Auth & Member State
   const [loginMode, setLoginMode] = useState<'otp' | 'pin'>('otp');
@@ -68,42 +83,76 @@ function MainApp() {
   const [reqEmail, setReqEmail] = useState('');
   const [reqSubmittedRef, setReqSubmittedRef] = useState<string | null>(null);
 
+  const checkLiveOtaUpdate = async (manualTrigger = false) => {
+    setIsCheckingOta(true);
+    let foundNewApk = false;
+
+    try {
+      // 1. Sync Live OTA Config & Announcements from Supabase
+      const { data: otaData } = await supabase
+        .from('app_ota_config')
+        .select('*')
+        .eq('id', 'android-prod')
+        .single();
+
+      if (otaData) {
+        if (otaData.announcement) setLiveAnnouncement(otaData.announcement);
+        if (otaData.latest_version) setLatestRemoteVersion(otaData.latest_version);
+        if (otaData.ota_revision) setOtaRevision(otaData.ota_revision);
+        if (otaData.release_notes) setOtaReleaseNotes(otaData.release_notes);
+        if (otaData.apk_url) setOtaApkUrl(otaData.apk_url);
+        if (otaData.latest_version && otaData.latest_version !== CURRENT_APP_VERSION) {
+          foundNewApk = true;
+        }
+      }
+
+      // 2. Check GitHub Release for newer APK build
+      const res = await fetch('https://api.github.com/repos/utkarshmakwana/myholiday/releases/tags/latest-expo-apk');
+      if (res.ok) {
+        const release = await res.json();
+        const apkAsset = (release.assets || []).find((a: any) => a.name === 'MyHoliday-App.apk');
+        if (apkAsset?.browser_download_url) {
+          setOtaApkUrl(apkAsset.browser_download_url);
+        }
+        const lastSeen = await AsyncStorage.getItem('myholiday_apk_updated_at');
+        if (apkAsset?.updated_at && lastSeen && lastSeen !== apkAsset.updated_at) {
+          foundNewApk = true;
+        } else if (apkAsset?.updated_at && !lastSeen) {
+          await AsyncStorage.setItem('myholiday_apk_updated_at', apkAsset.updated_at);
+        }
+      }
+
+      setOtaUpdateAvailable(foundNewApk);
+      setLastOtaChecked(new Date().toLocaleTimeString());
+
+      if (manualTrigger) {
+        if (foundNewApk) {
+          Alert.alert(
+            'OTA Update Available',
+            `Version ${latestRemoteVersion} is ready to install.`,
+            [
+              { text: 'Later', style: 'cancel' },
+              { text: 'Update App Now', onPress: () => Linking.openURL(otaApkUrl) }
+            ]
+          );
+        } else {
+          Alert.alert('App is Up to Date', `Live OTA Revision #${otaRevision} synced. You are running v${CURRENT_APP_VERSION}.`);
+        }
+      }
+    } catch {
+      if (manualTrigger) {
+        Alert.alert('Offline', 'Could not reach OTA server. Please check your internet connection.');
+      }
+    } finally {
+      setIsCheckingOta(false);
+    }
+  };
+
   useEffect(() => {
     AsyncStorage.getItem('myholiday_member_id').then((savedId) => {
       if (savedId) loadMemberById(savedId);
     });
-
-    // Check for latest release update on GitHub
-    async function checkAppUpdate() {
-      try {
-        const res = await fetch('https://api.github.com/repos/utkarshmakwana/myholiday/releases/tags/latest-expo-apk');
-        if (!res.ok) return;
-        const release = await res.json();
-        const apkAsset = (release.assets || []).find((a: any) => a.name === 'MyHoliday-App.apk');
-        const lastSeen = await AsyncStorage.getItem('myholiday_apk_updated_at');
-        if (apkAsset?.updated_at && lastSeen && lastSeen !== apkAsset.updated_at) {
-          Alert.alert(
-            'New App Update Available',
-            'A newer version of MyHoliday is ready to install.',
-            [
-              { text: 'Later', style: 'cancel' },
-              {
-                text: 'Download Update',
-                onPress: () => {
-                  AsyncStorage.setItem('myholiday_apk_updated_at', apkAsset.updated_at);
-                  Linking.openURL(apkAsset.browser_download_url);
-                }
-              }
-            ]
-          );
-        } else if (apkAsset?.updated_at && !lastSeen) {
-          await AsyncStorage.setItem('myholiday_apk_updated_at', apkAsset.updated_at);
-        }
-      } catch {
-        // Offline safe
-      }
-    }
-    checkAppUpdate();
+    checkLiveOtaUpdate(false);
   }, []);
 
   const loadMemberById = async (mId: string) => {
@@ -309,22 +358,30 @@ function MainApp() {
     <View style={styles.safeArea}>
       <StatusBar barStyle="light-content" />
 
-      {/* Top App Header with Android StatusBar Safe Padding */}
-      <View style={[styles.topHeader, { paddingTop: topPadding }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-          <View style={styles.headerLogoBadge}>
-            <Image source={MYHOLIDAY_LOGO} style={styles.headerLogoImg} resizeMode="contain" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.brandTitle} numberOfLines={1}>MyHoliday</Text>
-            <Text style={styles.brandSub} numberOfLines={1}>1,000+ Resorts · 195 Countries</Text>
-          </View>
-        </View>
-        {member && (
-          <TouchableOpacity onPress={handleLogout} style={styles.logoutPill}>
-            <Text style={styles.logoutText}>Sign Out</Text>
+      {/* Top Announcement Bar + Clean Website-Style Header */}
+      <View style={[styles.topStrip, { paddingTop: topPadding }]}>
+        <Text style={styles.topStripText} numberOfLines={1}>
+          +91 73533 33701 · {liveAnnouncement}
+        </Text>
+      </View>
+
+      <View style={styles.mainHeader}>
+        <Image source={MYHOLIDAY_LOGO} style={styles.headerLogoImg} resizeMode="contain" />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <TouchableOpacity
+            onPress={() => setActiveTab('profile')}
+            style={styles.updateHeaderPill}
+          >
+            <Text style={styles.updateHeaderText}>
+              {otaUpdateAvailable ? 'Update Ready' : `v${CURRENT_APP_VERSION}`}
+            </Text>
           </TouchableOpacity>
-        )}
+          {member && (
+            <TouchableOpacity onPress={handleLogout} style={styles.logoutPill}>
+              <Text style={styles.logoutText}>Sign Out</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       {/* Main Content */}
@@ -752,16 +809,133 @@ function MainApp() {
             ))}
           </View>
         )}
+
+        {activeTab === 'profile' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Profile & Live OTA Updates</Text>
+
+            {/* Account Summary */}
+            <View style={styles.card}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.cardHeading}>{member ? member.name : 'Guest Explorer'}</Text>
+                <View style={styles.otaBadge}>
+                  <Text style={styles.otaBadgeText}>{member ? member.status : 'Not Signed In'}</Text>
+                </View>
+              </View>
+              {member ? (
+                <>
+                  <Text style={styles.muted}>Membership ID: {member.membership_id}</Text>
+                  <Text style={styles.muted}>Plan: {member.plan_name}</Text>
+                  <Text style={styles.muted}>Phone: {member.phone} · Email: {member.email}</Text>
+                  <TouchableOpacity
+                    onPress={handleLogout}
+                    style={[styles.demoBtn, { backgroundColor: '#FEF2F2', borderColor: '#FCA5A5', marginTop: 8 }]}
+                  >
+                    <Text style={{ color: '#DC2626', fontWeight: '800', fontSize: 12 }}>Sign Out of Account</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <Text style={styles.muted}>
+                    Sign in with Mobile OTP or Membership ID to view your Digital Member Card and bookings.
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => setActiveTab('member')}
+                    style={[styles.primaryBtn, { marginTop: 8 }]}
+                  >
+                    <Text style={styles.primaryBtnText}>Go to Member Login</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+            </View>
+
+            {/* Live OTA & App Update Center */}
+            <View style={[styles.card, { borderColor: '#86EFAC', borderWidth: 1.5 }]}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.cardHeading}>App Updates & Live OTA</Text>
+                <View style={[styles.otaBadge, otaUpdateAvailable && { backgroundColor: '#FEF3C7' }]}>
+                  <Text style={[styles.otaBadgeText, otaUpdateAvailable && { color: '#92400E' }]}>
+                    {otaUpdateAvailable ? 'Update Available' : 'Up to Date'}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.otaInfoBox}>
+                <View style={styles.rowBetween}>
+                  <Text style={styles.muted}>Installed App Version:</Text>
+                  <Text style={{ fontWeight: '800', color: '#0F172A', fontSize: 12 }}>
+                    v{CURRENT_APP_VERSION} (Build {CURRENT_BUILD_CODE})
+                  </Text>
+                </View>
+                <View style={styles.rowBetween}>
+                  <Text style={styles.muted}>Latest Live Version:</Text>
+                  <Text style={{ fontWeight: '800', color: '#15803D', fontSize: 12 }}>
+                    v{latestRemoteVersion} (OTA #{otaRevision})
+                  </Text>
+                </View>
+                <View style={styles.rowBetween}>
+                  <Text style={styles.muted}>Last OTA Sync:</Text>
+                  <Text style={{ fontWeight: '600', color: '#4B5563', fontSize: 11 }}>{lastOtaChecked}</Text>
+                </View>
+              </View>
+
+              <Text style={styles.muted}>What’s New: {otaReleaseNotes}</Text>
+
+              <View style={[styles.rowGap, { marginTop: 6 }]}>
+                <TouchableOpacity
+                  onPress={() => checkLiveOtaUpdate(true)}
+                  disabled={isCheckingOta}
+                  style={[styles.primaryBtn, { flex: 1 }]}
+                >
+                  {isCheckingOta ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text style={styles.primaryBtnText}>Check for OTA Update</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              <TouchableOpacity
+                onPress={() => Linking.openURL(otaApkUrl)}
+                style={[styles.demoBtn, { backgroundColor: '#ECFDF5', borderColor: '#86EFAC', marginTop: 6 }]}
+              >
+                <Text style={{ color: '#15803D', fontWeight: '800', fontSize: 12 }}>
+                  Update App Now (Download Latest APK)
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        {/* Proper Mobile App Company Footer */}
+        <View style={styles.appFooter}>
+          <View style={styles.footerLogoPill}>
+            <Image source={MYHOLIDAY_LOGO} style={styles.footerLogoImg} resizeMode="contain" />
+          </View>
+          <Text style={styles.footerTagline}>
+            Your Holidays. Your World. Your Membership. · myholidayz.in
+          </Text>
+          <Text style={styles.footerMeta}>
+            No. 19/1, Chetana Tower, Infantry Road Cross, Shivaji Nagar, Bengaluru – 560001
+          </Text>
+          <Text style={styles.footerMeta}>
+            Helpline: +91 73533 33701 · enquiry@myholidayz.in
+          </Text>
+          <Text style={styles.footerGuarantee}>
+            ✓ 15-Day Look-in Guarantee · App v{CURRENT_APP_VERSION} (OTA #{otaRevision})
+          </Text>
+        </View>
       </ScrollView>
 
       {/* Bottom Tab Bar with Gesture Navigation Safe Padding */}
       <View style={[styles.bottomNav, { paddingBottom: bottomPadding }]}>
         {(
           [
-            { id: 'member', label: 'Member Card' },
+            { id: 'member', label: 'Card' },
             { id: 'itinerary', label: 'Itineraries' },
             { id: 'plans', label: 'Plans' },
-            { id: 'brands', label: 'Brands' }
+            { id: 'brands', label: 'Brands' },
+            { id: 'profile', label: 'Profile' }
           ] as const
         ).map((tab) => (
           <TouchableOpacity
@@ -779,23 +953,37 @@ function MainApp() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F8FAF8' },
-  topHeader: {
+  topStrip: {
     backgroundColor: '#15803D',
+    paddingHorizontal: 14,
+    paddingBottom: 6
+  },
+  topStripText: {
+    color: '#DCFCE7',
+    fontSize: 11,
+    fontWeight: '600',
+    textAlign: 'center'
+  },
+  mainHeader: {
+    backgroundColor: '#fff',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB'
   },
-  brandTitle: { color: '#fff', fontSize: 18, fontWeight: '900' },
-  brandSub: { color: '#BBF7D0', fontSize: 10 },
-  headerLogoBadge: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 4
+  headerLogoImg: { width: 108, height: 34 },
+  updateHeaderPill: {
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#86EFAC',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999
   },
-  headerLogoImg: { width: 88, height: 28 },
+  updateHeaderText: { color: '#15803D', fontSize: 11, fontWeight: '800' },
   loginLogoWrap: { alignItems: 'center', marginBottom: 6 },
   loginLogoImg: { width: 150, height: 46 },
   cardLogoBadge: {
@@ -806,12 +994,48 @@ const styles = StyleSheet.create({
   },
   cardLogoImg: { width: 92, height: 28 },
   logoutPill: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    backgroundColor: '#FEE2E2',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 999
   },
-  logoutText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  logoutText: { color: '#DC2626', fontSize: 11, fontWeight: '700' },
+  otaBadge: {
+    backgroundColor: '#ECFDF5',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999
+  },
+  otaBadgeText: { color: '#15803D', fontSize: 11, fontWeight: '800' },
+  otaInfoBox: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 6,
+    marginVertical: 4
+  },
+  appFooter: {
+    marginHorizontal: 16,
+    marginTop: 8,
+    backgroundColor: '#0F172A',
+    borderRadius: 20,
+    padding: 18,
+    gap: 6,
+    alignItems: 'center'
+  },
+  footerLogoPill: {
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginBottom: 4
+  },
+  footerLogoImg: { width: 100, height: 30 },
+  footerTagline: { color: '#E2E8F0', fontSize: 11, fontWeight: '700', textAlign: 'center' },
+  footerMeta: { color: '#94A3B8', fontSize: 10, textAlign: 'center', lineHeight: 15 },
+  footerGuarantee: { color: '#4ade80', fontSize: 11, fontWeight: '700', marginTop: 4 },
   body: { flex: 1 },
   section: { padding: 16, gap: 12 },
   sectionTitle: { fontSize: 20, fontWeight: '800', color: '#0F172A', marginBottom: 4 },

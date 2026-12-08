@@ -117,3 +117,22 @@ INSERT INTO public.entitlement_ledger (member_id, date, type, nights, balance_af
 VALUES
   ('MYH-PUR-5028', '2026-04-15', 'Annual Allocation', 7, 7, 'ALLOC-2026', 'Annual 7-night vacation quota credited for Year 2'),
   ('MYH-PUR-5028', '2026-11-10', 'Booking Deduction', -3, 4, 'MYH-BK-8841', '3 nights reserved at The Green Haven Plantation Resort & Spa, Coorg');
+
+-- 5. Live OTA App Config Table
+CREATE TABLE IF NOT EXISTS public.app_ota_config (
+  id TEXT PRIMARY KEY,
+  latest_version TEXT NOT NULL DEFAULT '1.0.2',
+  ota_revision INTEGER NOT NULL DEFAULT 1,
+  announcement TEXT NOT NULL DEFAULT 'Live OTA Sync Active · 1,000+ Resorts Across 195 Countries',
+  release_notes TEXT NOT NULL DEFAULT 'Clean mobile header & footer, Profile tab with Live OTA Update & App Updater.',
+  apk_url TEXT NOT NULL DEFAULT 'https://github.com/utkarshmakwana/myholiday/releases/download/latest-expo-apk/MyHoliday-App.apk',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.app_ota_config ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public read app_ota_config" ON public.app_ota_config;
+CREATE POLICY "Allow public read app_ota_config" ON public.app_ota_config FOR SELECT USING (true);
+
+INSERT INTO public.app_ota_config (id, latest_version, ota_revision, announcement, release_notes, apk_url)
+VALUES ('android-prod', '1.0.2', 1, 'Live OTA Sync Active · 1,000+ Resorts Across 195 Countries', 'Clean mobile header & footer, Profile tab with Live OTA Update & App Updater.', 'https://github.com/utkarshmakwana/myholiday/releases/download/latest-expo-apk/MyHoliday-App.apk')
+ON CONFLICT (id) DO NOTHING;
