@@ -3,7 +3,7 @@ import { Alert, Text, View } from 'react-native';
 import { useApp } from '../state/AppContext';
 import { Badge, Button, Card, Chip, ChipRow, Empty, Field, KV, Notice, Screen, Stat, statusTone, ICONS } from '../components/ui';
 import { C, S } from '../theme';
-import { addLedgerEntry, cardStatus, fmtDate, findMemberById, updateBookingStatus } from '../lib/api';
+import { addLedgerEntry, cardStatus, fmtDate, findMemberById, syncBookingEntitlement, updateBookingStatus } from '../lib/api';
 import { Booking, BOOKING_STATUSES, BookingStatus, PENDING_STATUSES } from '../lib/types';
 import { MemberRow } from '../lib/supabase';
 
@@ -81,6 +81,12 @@ function AdminBookingCard({ b, onChanged }: { b: Booking; onChanged: () => void 
     try {
       const { error } = await updateBookingStatus(b.id, status, extra);
       if (error) throw new Error(error.message);
+      try {
+        const msg = await syncBookingEntitlement(b, status);
+        if (msg) Alert.alert('Entitlement updated', msg);
+      } catch (e: any) {
+        Alert.alert('Status saved, but the night balance was not updated', `${e?.message || 'Unknown error'}. Adjust it manually below.`);
+      }
       onChanged();
       return true;
     } catch (e: any) {
@@ -96,6 +102,8 @@ function AdminBookingCard({ b, onChanged }: { b: Booking; onChanged: () => void 
     try {
       const m = await findMemberById(b.member_id);
       setVerified(m || 'none');
+    } catch (e: any) {
+      Alert.alert('Lookup failed', e?.message || 'Check your internet connection.');
     } finally {
       setBusy(false);
     }

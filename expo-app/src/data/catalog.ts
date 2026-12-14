@@ -484,7 +484,12 @@ export const RESORTS: Resort[] = [
 export const FACILITIES = ['Pool', 'Restaurant', 'Wi-Fi', 'Parking', 'Spa', 'Kids Club'];
 
 export const destinationById = (id?: string) => DESTINATIONS.find((d) => d.id === id);
-export const resortById = (id?: string) => RESORTS.find((r) => r.id === id);
+/** Resort IDs used by bookings made in the earlier app/website, mapped to catalogue IDs. */
+const LEGACY_RESORT_IDS: Record<string, string> = { 'resort-coorg-plantation': 'coorg-greenhaven' };
+export const resortById = (id?: string) => {
+  const key = id ? LEGACY_RESORT_IDS[id] || id : id;
+  return RESORTS.find((r) => r.id === key);
+};
 export const resortsFor = (destinationId: string) => RESORTS.filter((r) => r.destinationId === destinationId);
 export const itineraryFor = (destinationId: string) => EXPO_ITINERARIES.find((i) => i.id === destinationId);
 

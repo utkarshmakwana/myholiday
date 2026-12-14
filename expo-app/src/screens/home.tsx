@@ -16,14 +16,14 @@ const initials = (name?: string) =>
     .join('');
 
 export function HomeScreen(_: { params?: any }) {
-  const { profile, member, isAdmin, ent, bookings, notifications, unread, navigate, setTab, refresh, refreshing, t } = useApp();
+  const { profile, member, isAdmin, ent, bookings, notifications, unread, navigate, setTab, refresh, refreshing, t, prefs } = useApp();
   const tier = tierOf(member?.tier_color);
   const status = member ? cardStatus(member) : null;
 
   const upcoming = useMemo(() => {
     const today = todayISO();
     return bookings
-      .filter((b) => (!member || b.member_id === member.membership_id) && b.check_in >= today && !['Cancelled', 'Rejected', 'Completed'].includes(b.status))
+      .filter((b) => (!member || b.member_id === member.membership_id) && b.check_out >= today && !['Cancelled', 'Rejected', 'Completed'].includes(b.status))
       .sort((a, b) => a.check_in.localeCompare(b.check_in))[0];
   }, [bookings, member]);
 
@@ -259,7 +259,7 @@ export function HomeScreen(_: { params?: any }) {
         </Section>
 
         <Section title={t('notifications')} action={t('seeAll')} onAction={() => navigate('Notifications')}>
-          {notifications.slice(0, 3).map((n) => (
+          {notifications.filter((n) => prefs.notif[prefKey(n.category)] !== false).slice(0, 3).map((n) => (
             <NotificationItem key={n.id} n={n} />
           ))}
           {notifications.length === 0 ? <Text style={S.small}>You are all caught up.</Text> : null}

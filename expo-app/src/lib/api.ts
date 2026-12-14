@@ -1,4 +1,4 @@
-import { supabase, MemberRow } from './supabase';
+import { supabase, MemberRow, SUPABASE_URL, SUPABASE_ANON_KEY } from './supabase';
 import { Booking, BookingStatus, LedgerRow, PENDING_STATUSES } from './types';
 import { refNo } from './store';
 
@@ -9,7 +9,11 @@ export const DEFAULT_APK_URL = 'https://github.com/utkarshmakwana/myholiday/rele
 // ---------- small utils ----------
 export const digits = (s: string) => (s || '').replace(/\D/g, '');
 export const last10 = (s: string) => digits(s).slice(-10);
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+/** Today's date in the device's local time zone (not UTC). */
+export const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+};
 export const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
 export function parseISO(d: string): Date {
@@ -51,14 +55,21 @@ export function compareVersions(a: string, b: string): number {
 }
 
 // ---------- connectivity & app config ----------
+/** Online if ANY probe gets an HTTP response (any status). Probes the app's own backend first, so a blocked third-party host can't strand users. */
 export async function checkConnectivity(timeoutMs = 6000): Promise<boolean> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  const probe = (url: string, init?: RequestInit) =>
+    fetch(url, { method: 'GET', signal: ctrl.signal, ...init }).then(
+      () => true,
+      () => false
+    );
   try {
-    await fetch('https://clients3.google.com/generate_204', { method: 'GET', signal: ctrl.signal });
-    return true;
-  } catch {
-    return false;
+    const results = await Promise.all([
+      probe(`${SUPABASE_URL}/rest/v1/`, { headers: { apikey: SUPABASE_ANON_KEY } }),
+      probe('https://clients3.google.com/generate_204'),
+    ]);
+    return results.some(Boolean);
   } finally {
     clearTimeout(t);
   }
@@ -91,29 +102,41 @@ export async function fetchAppConfig(): Promise<AppConfig | null> {
 }
 
 // ---------- members ----------
+/** Every member column except `pin` – the PIN is only ever compared server-side, never downloaded. */
+const MEMBER_COLS = 'id,membership_id,name,email,phone,role,plan_id,plan_name,tier_color,status,start_date,end_date,annual_nights,used_nights_this_year,remaining_nights';
+
+/** Phones are stored in mixed formats ("+91 73533 33701"), so match the digit sequence server-side, then confirm exactly. */
 export async function findMemberByPhone(phone: string): Promise<MemberRow | null> {
   const target = last10(phone);
-  const { data } = await supabase.from('members').select('*');
-  return ((data as MemberRow[] | null) || []).find((m) => last10(m.phone) === target && m.role === 'member') || null;
+  if (target.length !== 10) return null;
+  const { data, error } = await supabase.from('members').select(MEMBER_COLS).ilike('phone', `%${target.split('').join('%')}`).limit(20);
+  if (error) throw new Error(error.message);
+  return ((data as unknown as MemberRow[] | null) || []).find((m) => last10(m.phone) === target && m.role === 'member') || null;
 }
 
 export async function findMemberByEmail(email: string): Promise<MemberRow | null> {
-  const { data } = await supabase.from('members').select('*').ilike('email', email.trim());
-  return ((data as MemberRow[] | null) || [])[0] || null;
+  const clean = email.trim().replace(/[%_]/g, '');
+  const { data, error } = await supabase.from('members').select(MEMBER_COLS).ilike('email', clean).limit(1);
+  if (error) throw new Error(error.message);
+  return ((data as unknown as MemberRow[] | null) || [])[0] || null;
 }
 
 export async function findMemberById(id: string): Promise<MemberRow | null> {
-  const { data } = await supabase.from('members').select('*').eq('membership_id', id.trim().toUpperCase()).maybeSingle();
-  return (data as MemberRow) || null;
+  const { data, error } = await supabase.from('members').select(MEMBER_COLS).eq('membership_id', id.trim().toUpperCase()).maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as unknown as MemberRow) || null;
 }
 
 export async function loginWithPin(id: string, pin: string): Promise<MemberRow | null> {
-  const { data } = await supabase.from('members').select('*').eq('membership_id', id.trim().toUpperCase()).eq('pin', pin.trim()).maybeSingle();
-  return (data as MemberRow) || null;
+  const { data, error } = await supabase.from('members').select(MEMBER_COLS).eq('membership_id', id.trim().toUpperCase()).eq('pin', pin.trim()).maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as unknown as MemberRow) || null;
 }
 
+/** Throws if the write fails, so callers never report success for an update that didn't happen. */
 export async function updateMember(membershipId: string, patch: Partial<MemberRow>) {
-  return supabase.from('members').update(patch).eq('membership_id', membershipId);
+  const { error } = await supabase.from('members').update(patch).eq('membership_id', membershipId);
+  if (error) throw new Error(error.message);
 }
 
 export type CardStatus = 'Active' | 'Expired' | 'Suspended' | 'Pending Activation';
@@ -205,18 +228,45 @@ export async function updateBookingStatus(id: string, status: BookingStatus, ext
   return supabase.from('bookings').update({ status, ...extra }).eq('id', id);
 }
 
-export async function addLedgerEntry(member: MemberRow, nights: number, type: string, description: string) {
+/** Writes a ledger entry and the new balance. Throws on failure. `usedDelta` adjusts used_nights_this_year (bookings only). */
+export async function addLedgerEntry(member: MemberRow, nights: number, type: string, description: string, referenceId = refNo('ADJ'), usedDelta = 0) {
   const next = Math.max(0, member.remaining_nights + nights);
-  await supabase.from('members').update({ remaining_nights: next }).eq('membership_id', member.membership_id);
-  await supabase.from('entitlement_ledger').insert({
+  const patch: Partial<MemberRow> = { remaining_nights: next };
+  if (usedDelta) patch.used_nights_this_year = Math.max(0, (member.used_nights_this_year || 0) + usedDelta);
+  const { error: e1 } = await supabase.from('members').update(patch).eq('membership_id', member.membership_id);
+  if (e1) throw new Error(e1.message);
+  const { error: e2 } = await supabase.from('entitlement_ledger').insert({
     member_id: member.membership_id,
     type,
     nights,
     balance_after: next,
-    reference_id: refNo('ADJ'),
+    reference_id: referenceId,
     description,
   });
+  if (e2) throw new Error(e2.message);
   return next;
+}
+
+/**
+ * Keeps the night balance in step with booking status changes made by staff:
+ * deducts once when a booking is Confirmed, refunds once if a confirmed booking is Cancelled.
+ * Idempotent – it checks the ledger for this booking reference first.
+ */
+export async function syncBookingEntitlement(b: Booking, newStatus: BookingStatus): Promise<string | null> {
+  const { data, error } = await supabase.from('entitlement_ledger').select('nights').eq('member_id', b.member_id).eq('reference_id', b.reference_number);
+  if (error) throw new Error(error.message);
+  const net = ((data as { nights: number }[] | null) || []).reduce((s, r) => s + r.nights, 0); // < 0 means currently deducted
+  const member = await findMemberById(b.member_id);
+  if (!member) throw new Error(`Member ${b.member_id} not found`);
+  if (newStatus === 'Confirmed' && net >= 0) {
+    await addLedgerEntry(member, -b.nights, 'Booking Deduction', `${b.nights} night(s) at ${b.resort_name} (${b.check_in} – ${b.check_out})`, b.reference_number, b.nights);
+    return `${b.nights} night(s) deducted from ${member.membership_id}`;
+  }
+  if ((newStatus === 'Cancelled' || newStatus === 'Rejected') && net < 0) {
+    await addLedgerEntry(member, -net, 'Booking Refund', `Nights restored for cancelled booking at ${b.resort_name}`, b.reference_number, net);
+    return `${-net} night(s) restored to ${member.membership_id}`;
+  }
+  return null;
 }
 
 export async function submitLead(fields: {
@@ -257,7 +307,8 @@ export interface Entitlement {
 
 export function entitlementSummary(m: MemberRow, bookings: Booking[]): Entitlement {
   const pending = bookings
-    .filter((b) => b.member_id === m.membership_id && PENDING_STATUSES.includes(b.status))
+    // requests whose check-in has passed no longer hold nights
+    .filter((b) => b.member_id === m.membership_id && PENDING_STATUSES.includes(b.status) && b.check_in >= todayISO())
     .reduce((s, b) => s + (b.nights || 0), 0);
   // membership year runs from the start-date anniversary
   const start = m.start_date ? parseISO(m.start_date) : new Date();
@@ -296,7 +347,7 @@ export const isPeak = (iso: string) => {
   return (m === 12 && day >= 20) || (m === 1 && day <= 5);
 };
 
-export function validateBooking(m: MemberRow | null, ent: Entitlement | null, d: { checkIn: string; checkOut: string; adults: number; children: number; maxAdults: number; maxChildren: number }): RuleCheck[] {
+export function validateBooking(m: MemberRow | null, ent: Entitlement | null, d: { checkIn: string; checkOut: string; adults: number; children: number; maxAdults: number; maxChildren: number; international?: boolean }): RuleCheck[] {
   const nights = isValidISO(d.checkIn) && isValidISO(d.checkOut) ? nightsBetween(d.checkIn, d.checkOut) : 0;
   const lead = isValidISO(d.checkIn) ? nightsBetween(todayISO(), d.checkIn) : 0;
   const peak = isValidISO(d.checkIn) && isPeak(d.checkIn);
@@ -324,6 +375,10 @@ export function validateBooking(m: MemberRow | null, ent: Entitlement | null, d:
       detail: `${d.adults} adult(s), ${d.children} child(ren); room allows ${d.maxAdults} + ${d.maxChildren} (extra beds chargeable)`,
     },
   ];
+  if (d.international) {
+    const intlOk = !!m && m.tier_color === 'purple';
+    checks.splice(1, 0, { label: 'Plan eligibility (international)', ok: intlOk, detail: intlOk ? 'Your plan includes international resorts' : 'International resorts need a Purple membership – ask us about upgrading' });
+  }
   const blackout = isValidISO(d.checkIn) && isValidISO(d.checkOut) && rangeIncludesNewYear(d.checkIn, d.checkOut);
   checks.push({ label: 'Blackout dates', ok: !blackout, warn: blackout, detail: blackout ? 'Stay includes 31 Dec / 1 Jan – limited availability' : 'No blackout dates in range' });
   return checks;

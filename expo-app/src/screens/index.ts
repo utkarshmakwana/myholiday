@@ -102,4 +102,6 @@ export const STACK_SCREENS: Record<string, C> = {
   TicketDetail: TicketDetailScreen,
   Faq: FaqScreen,
   LinkMembership: VerifyMemberScreen,
+  // OTP is needed after sign-in too: change mobile number and link membership
+  Otp: OtpScreen,
 };

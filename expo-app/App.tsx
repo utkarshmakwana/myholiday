@@ -37,10 +37,10 @@ function Shell() {
   if (phase === 'splash') return <SplashScreen />;
 
   const top = stack[stack.length - 1];
-  let Body: React.ComponentType<{ params?: any }>;
-  if (phase === 'onboarding') Body = OnboardingScreen;
-  else if (phase === 'auth') Body = (top && AUTH_SCREENS[top.name]) || AUTH_SCREENS.Login;
-  else Body = (top && STACK_SCREENS[top.name]) || TAB_SCREENS[tab];
+  const registry = phase === 'auth' ? AUTH_SCREENS : STACK_SCREENS;
+  const Root: React.ComponentType<{ params?: any }> = phase === 'onboarding' ? OnboardingScreen : phase === 'auth' ? AUTH_SCREENS.Login : TAB_SCREENS[tab];
+  // Every screen in the stack stays mounted (lower ones hidden) so going back keeps form state, scroll and filters.
+  const layers = [{ key: `${phase}-${tab}`, C: Root, params: undefined as any }, ...stack.filter((r) => registry[r.name]).map((r) => ({ key: r.key, C: registry[r.name], params: r.params }))];
 
   const showTabs = phase === 'app' && !top;
 
@@ -49,7 +49,11 @@ function Shell() {
       <StatusBar barStyle="light-content" />
       <SafeAreaView edges={['top']} style={{ backgroundColor: C.primaryDark }} />
       <View style={{ flex: 1 }}>
-        <Body key={top?.key || `${phase}-${tab}`} params={top?.params} />
+        {layers.map((l, i) => (
+          <View key={l.key} style={i === layers.length - 1 ? styles.layer : styles.hidden}>
+            <l.C params={l.params} />
+          </View>
+        ))}
       </View>
       <SafeAreaView edges={['bottom']} style={{ backgroundColor: C.white }}>
         {showTabs ? (
@@ -76,6 +80,8 @@ function Shell() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
+  layer: { flex: 1 },
+  hidden: { display: 'none' },
   tabBar: { flexDirection: 'row', backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 6, paddingBottom: 4 },
   tabItem: { flex: 1, alignItems: 'center', gap: 2 },
   tabIconWrap: { paddingHorizontal: 14, paddingVertical: 3, borderRadius: 999 },

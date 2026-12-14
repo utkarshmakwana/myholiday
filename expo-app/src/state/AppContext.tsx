@@ -495,7 +495,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const ent = useMemo(() => (member ? entitlementSummary(member, bookings) : null), [member, bookings]);
   const lang = prefs.language;
   const t = useCallback((k: TKey) => DICTS[lang][k] || DICTS.en[k], [lang]);
-  const unread = notifications.filter((n) => !n.read && prefs.notif[n.category as keyof Prefs['notif']] !== false).length;
+  const prefCat = (c: string) => (c === 'Destination' || c === 'Resort' ? 'Announcement' : c) as keyof Prefs['notif'];
+  const unread = notifications.filter((n) => !n.read && prefs.notif[prefCat(n.category)] !== false).length;
 
   const value: Ctx = {
     phase,

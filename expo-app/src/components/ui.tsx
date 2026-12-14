@@ -1,6 +1,8 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleProp,
@@ -115,7 +117,7 @@ export function Screen({
   contentStyle?: StyleProp<ViewStyle>;
 }) {
   return (
-    <View style={S.screen}>
+    <KeyboardAvoidingView style={S.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
       {title !== undefined && <Header title={title} subtitle={subtitle} right={right} onBack={back} />}
       {scroll ? (
         <ScrollView
@@ -130,7 +132,7 @@ export function Screen({
         <View style={[S.flex, contentStyle]}>{children}</View>
       )}
       {footer ? <View style={st.footer}>{footer}</View> : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

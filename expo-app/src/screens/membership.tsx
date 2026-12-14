@@ -6,7 +6,7 @@ import { Badge, Bullet, Button, Card, Empty, ICONS, KV, ListRow, Notice, Progres
 import { QRCode } from '../components/QRCode';
 import { ENTITLEMENT_RULES, LOGO, SUPPORT } from '../data/catalog';
 import { EXPO_PLANS, ExpoMembershipPlan } from '../data/appData';
-import { cardStatus, fmtDate, inr, makeQrToken, maskPhone, parseISO, registerQrToken, todayISO } from '../lib/api';
+import { cardStatus, fmtDate, inr, makeQrToken, maskPhone, parseISO, registerQrToken, todayISO, toISO } from '../lib/api';
 import { ServiceRequest } from '../lib/types';
 import { refNo, uid } from '../lib/store';
 import { MemberRow } from '../lib/supabase';
@@ -118,20 +118,21 @@ function useRotatingToken(memberId?: string) {
   const [left, setLeft] = useState(QR_TTL);
   useEffect(() => {
     if (!memberId) return;
-    let cur = makeQrToken();
-    setToken(cur);
-    registerQrToken(memberId, cur, 10);
+    let issuedAt = 0;
+    const rotate = () => {
+      const t = makeQrToken();
+      issuedAt = Date.now();
+      setToken(t);
+      registerQrToken(memberId, t, 10);
+    };
+    rotate();
     setLeft(QR_TTL);
     const iv = setInterval(() => {
-      setLeft((l) => {
-        if (l <= 1) {
-          cur = makeQrToken();
-          setToken(cur);
-          registerQrToken(memberId, cur, 10);
-          return QR_TTL;
-        }
-        return l - 1;
-      });
+      const remaining = QR_TTL - Math.floor((Date.now() - issuedAt) / 1000);
+      if (remaining <= 0) {
+        rotate();
+        setLeft(QR_TTL);
+      } else setLeft(remaining);
     }, 1000);
     return () => clearInterval(iv);
   }, [memberId]);
@@ -569,8 +570,9 @@ function RequestList({ kinds }: { kinds: ServiceRequest['kind'][] }) {
 }
 
 export function RenewalScreen(_: { params?: any }) {
-  const { member, saveRequest, savePayment, notify } = useApp();
-  const [done, setDone] = useState<string | null>(null);
+  const { member, saveRequest, savePayment, notify, requests } = useApp();
+  const openRenewal = requests.find((r) => r.kind === 'Renewal' && (r.status === 'Submitted' || r.status === 'In Progress'));
+  const [done, setDone] = useState<string | null>(openRenewal?.number ?? null);
   if (!member)
     return (
       <Screen title="Membership renewal">
@@ -600,7 +602,7 @@ export function RenewalScreen(_: { params?: any }) {
         <KV k="Days remaining" v={daysLeft >= 0 ? `${daysLeft} days` : `Expired ${-daysLeft} days ago`} />
         <View style={S.between}>
           <Text style={S.body}>Eligibility</Text>
-          <Badge text={eligible ? 'Eligible to renew' : `Opens ${fmtDate(opens.toISOString().slice(0, 10))}`} tone={eligible ? 'green' : 'gray'} />
+          <Badge text={eligible ? 'Eligible to renew' : `Opens ${fmtDate(toISO(opens))}`} tone={eligible ? 'green' : 'gray'} />
         </View>
       </Card>
       <Section title="Renewal charges (indicative)">
@@ -633,12 +635,13 @@ export function RenewalScreen(_: { params?: any }) {
 
 // ---------- Upgrade ----------
 export function UpgradeScreen(_: { params?: any }) {
-  const { member, saveRequest, notify } = useApp();
+  const { member, saveRequest, notify, requests } = useApp();
+  const openUpgrade = requests.find((r) => r.kind === 'Upgrade' && (r.status === 'Submitted' || r.status === 'In Progress'));
   const current = planFor(member);
   const idx = current ? EXPO_PLANS.findIndex((p) => p.id === current.id) : -1;
   const options = useMemo(() => EXPO_PLANS.filter((_, i) => i > idx), [idx]);
   const [sel, setSel] = useState<string | null>(options[0]?.id || null);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(openUpgrade?.number ?? null);
   if (!member)
     return (
       <Screen title="Upgrade membership">

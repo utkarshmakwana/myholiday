@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../state/AppContext';
 import { C, S, tierOf } from '../theme';
 import { SUPPORT } from '../data/catalog';
@@ -149,14 +148,20 @@ export function EditProfileScreen() {
     setErrors(e);
     if (Object.keys(e).length) return;
     const next = { ...f, name: f.name.trim(), email: f.email.trim() };
-    await saveProfile(next);
-    if (member) {
-      await setLocal(`profile:${member.membership_id}`, next);
-      if (emailChanged) {
+    if (member && emailChanged) {
+      try {
         await updateMember(member.membership_id, { email: next.email });
-        setMember({ ...member, email: next.email });
+      } catch (err: any) {
+        return Alert.alert('Could not update email', `${err?.message || 'Please check your internet connection'}. Your changes were not saved.`);
       }
-    } else await setLocal(`prospect:${next.phone}`, next);
+      setMember({ ...member, email: next.email });
+    }
+    await saveProfile(next);
+    if (member) await setLocal(`profile:${member.membership_id}`, next);
+    else {
+      await setLocal(`prospect:${next.phone}`, next);
+      await setLocal(`prospect-email:${next.email.toLowerCase()}`, next.phone);
+    }
     notify({ category: 'Membership', title: 'Profile updated', body: 'Your personal information was saved.' });
     goBack();
   };
@@ -254,8 +259,9 @@ export function SecurityScreen() {
           style: 'destructive',
           onPress: async () => {
             const number = refNo('MYH-REQ');
+            const { error } = await submitLead({ name: profile?.name || 'App user', phone: `${profile?.countryCode} ${profile?.phone}`, email: profile?.email || '', plan: kind, notes: [`Request ${number}`, `Membership: ${member?.membership_id || 'none'}`] });
+            if (error) return Alert.alert('Request not sent', `${error}. Please try again or call ${SUPPORT.phoneLabel}.`);
             saveRequest({ id: uid(), number, kind, details: `${kind} requested from the app by ${profile?.name} (${member?.membership_id || profile?.phone})`, status: 'Submitted', createdAt: new Date().toISOString() });
-            await submitLead({ name: profile?.name || 'App user', phone: `${profile?.countryCode} ${profile?.phone}`, email: profile?.email || '', plan: kind, notes: [`Request ${number}`, `Membership: ${member?.membership_id || 'none'}`] });
             notify({ category: 'Membership', title: `${kind} request received`, body: `Request ${number}. Our team will contact you to verify and complete it.` });
             Alert.alert('Request submitted', `Reference ${number}. Our team will contact you within 2 working days.`);
           },
@@ -382,8 +388,9 @@ export function ReferralScreen() {
   const add = async () => {
     if (name.trim().length < 2 || last10(phone).length !== 10) return Alert.alert('Missing details', 'Enter your friend’s name and 10-digit mobile number.');
     const r = { id: uid(), name: name.trim(), phone: last10(phone), status: 'Invited' as const, createdAt: new Date().toISOString() };
+    const { error } = await submitLead({ name: r.name, phone: r.phone, email: '', plan: 'Referral lead', notes: [`Referred by ${profile?.name} (${member?.membership_id || profile?.phone})`, `Referral code ${code}`] });
+    if (error) return Alert.alert('Referral not sent', `${error}. Please try again.`);
     saveReferral(r);
-    await submitLead({ name: r.name, phone: r.phone, email: '', plan: 'Referral lead', notes: [`Referred by ${profile?.name} (${member?.membership_id || profile?.phone})`, `Referral code ${code}`] });
     notify({ category: 'Offer', title: 'Referral submitted', body: `Thanks for referring ${r.name}! We’ll keep you posted.` });
     setName('');
     setPhone('');
@@ -459,9 +466,6 @@ export function AppUpdatesScreen() {
         const release = await res.json();
         const asset = (release.assets || []).find((a: { name: string }) => a.name === 'MyHoliday-App.apk');
         if (asset?.browser_download_url) setApkUrl(asset.browser_download_url);
-        const seen = await AsyncStorage.getItem('myholiday_apk_updated_at');
-        if (asset?.updated_at && seen && seen !== asset.updated_at) found = true;
-        else if (asset?.updated_at && !seen) await AsyncStorage.setItem('myholiday_apk_updated_at', asset.updated_at);
       }
       setNewBuild(found);
       setCheckedAt(new Date().toLocaleTimeString());

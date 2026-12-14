@@ -21,7 +21,7 @@ import {
   submitLead,
   updateMember,
 } from '../lib/api';
-import { getLocal, refNo, setLocal, uid } from '../lib/store';
+import { getLocal, migrateMemberData, refNo, removeLocal, setLocal, uid } from '../lib/store';
 
 export const COUNTRIES = [
   { code: '+91', name: 'India', len: 10 },
@@ -205,7 +205,7 @@ const MAX_ATTEMPTS = 5;
  */
 export function OtpScreen({ params }: { params?: any }) {
   const app = useApp();
-  const { goBack, navigate, signIn, member, profile, popToRoot, saveProfile, setMember, saveRequest, notify } = app;
+  const { goBack, navigate, signIn, member, profile, popToRoot, saveProfile, setMember, saveRequest, notify, memberKey } = app;
   const p = params || {};
   const target = p.channel === 'email' ? p.email : `${p.countryCode || '+91'} ${p.phone}`;
   const [code, setCode] = useState('');
@@ -260,7 +260,7 @@ export function OtpScreen({ params }: { params?: any }) {
     const purpose: string = p.purpose || 'login';
     if (purpose === 'register') {
       const reg: Profile = p.registration;
-      await submitLead({
+      const { error } = await submitLead({
         name: reg.name,
         phone: `${reg.countryCode} ${reg.phone}`,
         email: reg.email,
@@ -268,7 +268,9 @@ export function OtpScreen({ params }: { params?: any }) {
         plan: 'New member registration (app)',
         notes: [`DOB: ${reg.dob}`, `Address: ${reg.address}, ${reg.city}, ${reg.state} ${reg.pin}`, `Gender: ${reg.gender || 'Not specified'}`, 'Accepted T&C and Privacy Policy'],
       });
+      if (error) throw new Error(`We couldn't submit your registration (${error}). Please try again.`);
       await setLocal(`prospect:${reg.phone}`, reg);
+      await setLocal(`prospect-email:${reg.email.toLowerCase()}`, reg.phone);
       await signIn(reg, null);
       return;
     }
@@ -277,15 +279,29 @@ export function OtpScreen({ params }: { params?: any }) {
       if (!m) throw new Error('Membership not found');
       const prof = await profileForMember(m);
       await setLocal(`profile:${m.membership_id}`, prof);
+      // a prospect linking their membership keeps their tickets, wishlist, family etc.
+      if (profile && !member) await migrateMemberData(memberKey, m.membership_id);
       await signIn(prof, m);
       notify({ category: 'Membership', title: 'App access activated', body: `Membership ${m.membership_id} is now linked to this app.` });
       return;
     }
     if (purpose === 'change-mobile') {
       const newPhone = `${p.countryCode} ${p.phone}`;
-      if (member) await updateMember(member.membership_id, { phone: newPhone });
-      if (member) setMember({ ...member, phone: newPhone });
-      if (profile) await saveProfile({ ...profile, phone: p.phone, countryCode: p.countryCode });
+      if (member) {
+        await updateMember(member.membership_id, { phone: newPhone }); // throws on failure – nothing local changes
+        setMember({ ...member, phone: newPhone });
+      }
+      if (profile) {
+        const next = { ...profile, phone: p.phone, countryCode: p.countryCode };
+        if (!member) {
+          // prospects are keyed by phone: move their saved profile and data to the new number
+          await migrateMemberData(memberKey, `P-${last10(p.phone)}`);
+          await removeLocal(`prospect:${profile.phone}`);
+          await setLocal(`prospect:${p.phone}`, next);
+          if (next.email) await setLocal(`prospect-email:${next.email.toLowerCase()}`, p.phone);
+        } else await setLocal(`profile:${member.membership_id}`, next);
+        await saveProfile(next);
+      }
       saveRequest({ id: uid(), number: refNo('MYH-REQ'), kind: 'Mobile Change', details: `Registered mobile changed to ${newPhone} after OTP verification`, status: 'Completed', createdAt: new Date().toISOString() });
       notify({ category: 'Membership', title: 'Mobile number updated', body: `Your registered mobile number is now ${newPhone}.` });
       popToRoot();
@@ -299,8 +315,9 @@ export function OtpScreen({ params }: { params?: any }) {
       await signIn(prof, m);
       return;
     }
-    if (p.channel !== 'email') {
-      const prospect = await getLocal<Profile | null>(`prospect:${p.phone}`, null);
+    const prospectPhone = p.channel === 'email' ? await getLocal<string | null>(`prospect-email:${String(p.email).toLowerCase()}`, null) : p.phone;
+    if (prospectPhone) {
+      const prospect = await getLocal<Profile | null>(`prospect:${prospectPhone}`, null);
       if (prospect) {
         await signIn(prospect, null);
         return;
@@ -573,6 +590,8 @@ export function RecoveryScreen() {
           ? `A membership is registered to this number: ${m.membership_id.slice(0, -2)}XX (${m.plan_name}). Log in with this mobile number using OTP.`
           : 'No membership is registered to this mobile number. If you changed your number, use “Changed my mobile number”.'
       );
+    } catch {
+      setResult('Could not reach the server. Check your internet connection and try again.');
     } finally {
       setBusy(false);
     }

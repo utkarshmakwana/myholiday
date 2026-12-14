@@ -55,6 +55,32 @@ export async function pullRemote<T extends { id: string }>(table: string, member
   }
 }
 
+const MEMBER_DATA = ['notifications', 'wish', 'recent', 'sessions', 'bookingCharges', 'bookingStatus', 'family', 'tickets', 'payments', 'requests', 'feedback', 'referrals'];
+
+/**
+ * Moves everything saved under one account key to another – used when a prospect links a membership
+ * or changes mobile number, so their tickets, wishlist, family etc. don't disappear.
+ */
+export async function migrateMemberData(fromKey: string, toKey: string) {
+  if (!fromKey || !toKey || fromKey === toKey) return;
+  for (const name of MEMBER_DATA) {
+    const from = await getLocal<unknown>(`${fromKey}:${name}`, null);
+    if (from === null) continue;
+    const to = await getLocal<unknown>(`${toKey}:${name}`, null);
+    let merged: unknown = from;
+    if (Array.isArray(from) && Array.isArray(to)) merged = mergeById(to as { id: string }[], from as { id: string }[]);
+    else if (Array.isArray(from) || Array.isArray(to)) merged = to ?? from;
+    else if (from && to && typeof from === 'object' && typeof to === 'object') {
+      const a = from as Record<string, unknown>;
+      const b = to as Record<string, unknown>;
+      // wishlist/recent: merge the id lists; other maps: shallow merge
+      merged = Object.fromEntries(Array.from(new Set([...Object.keys(a), ...Object.keys(b)])).map((k) => [k, Array.isArray(a[k]) && Array.isArray(b[k]) ? Array.from(new Set([...(b[k] as unknown[]), ...(a[k] as unknown[])])) : (b[k] ?? a[k])]));
+    }
+    await setLocal(`${toKey}:${name}`, merged);
+    await removeLocal(`${fromKey}:${name}`);
+  }
+}
+
 /** Merge remote copies over local copies by id (remote wins, since staff may have updated status). */
 export function mergeById<T extends { id: string }>(local: T[], remote: T[] | null): T[] {
   if (!remote) return local;

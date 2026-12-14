@@ -14,7 +14,7 @@ type Cat = (typeof CATS)[number];
 function inCat(b: Booking, c: Cat, today: string): boolean {
   switch (c) {
     case 'Upcoming':
-      return b.check_in >= today && !['Cancelled', 'Rejected', 'Completed'].includes(b.status);
+      return b.check_out >= today && !['Cancelled', 'Rejected', 'Completed'].includes(b.status);
     case 'Pending':
       return PENDING_STATUSES.includes(b.status);
     case 'Confirmed':

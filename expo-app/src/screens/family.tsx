@@ -20,6 +20,7 @@ export function FamilyScreen(_: { params?: any }) {
   const { family, bookings, member, navigate } = useApp();
   const names = family.filter((f) => f.kind !== 'Primary').map((f) => f.name.toLowerCase());
   const famBookings = bookings.filter((b) => {
+    if (member && b.member_id !== member.membership_id) return false;
     const sr = (b.special_requests || '').toLowerCase();
     return sr.includes('booking for: family') || names.some((n) => n && sr.includes(n));
   });

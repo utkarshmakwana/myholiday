@@ -2,7 +2,22 @@
 -- Run after supabase_schema.sql (Supabase SQL Editor or psql).
 -- Until these tables exist the app keeps these records on the device only.
 
--- 1. Force-update support: the app blocks versions below min_supported_version
+-- 1. App update config (created here too, in case section 5 of supabase_schema.sql was never run)
+CREATE TABLE IF NOT EXISTS public.app_ota_config (
+  id TEXT PRIMARY KEY,
+  latest_version TEXT NOT NULL DEFAULT '1.1.0',
+  ota_revision INTEGER NOT NULL DEFAULT 1,
+  announcement TEXT NOT NULL DEFAULT '1,000+ Resorts Across 195 Countries',
+  release_notes TEXT NOT NULL DEFAULT 'Full member app: digital card, bookings, membership, support.',
+  apk_url TEXT NOT NULL DEFAULT 'https://github.com/utkarshmakwana/myholiday/releases/download/latest-expo-apk/MyHoliday-App.apk',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE public.app_ota_config ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public read app_ota_config" ON public.app_ota_config;
+CREATE POLICY "Allow public read app_ota_config" ON public.app_ota_config FOR SELECT USING (true);
+INSERT INTO public.app_ota_config (id) VALUES ('android-prod') ON CONFLICT (id) DO NOTHING;
+
+-- Force-update support: the app blocks versions below min_supported_version (leave NULL to never force)
 ALTER TABLE public.app_ota_config ADD COLUMN IF NOT EXISTS min_supported_version TEXT;
 UPDATE public.app_ota_config SET latest_version = '1.1.0' WHERE id = 'android-prod';
 

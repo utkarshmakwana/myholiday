@@ -5,7 +5,7 @@ import { Badge, Bullet, Button, Card, Checkbox, ChipRow, Empty, Field, KV, Notic
 import { RangeCalendar } from '../components/Calendar';
 import { C, S } from '../theme';
 import { DESTINATIONS, OFFERS, destinationById, resortById, resortsFor } from '../data/catalog';
-import { BookingDraft, cardStatus, estimateCharges, fmtDate, inr, isValidISO, nightsBetween, submitBookingRequest, validateBooking } from '../lib/api';
+import { BookingDraft, cardStatus, estimateCharges, fmtDate, inr, isValidISO, nightsBetween, submitBookingRequest, todayISO, validateBooking } from '../lib/api';
 
 const STEPS = ['Destination', 'Resort', 'Dates', 'Guests', 'Validation', 'Summary', 'Submit'];
 const FOR_OPTIONS = ['Myself', 'Family member', 'Guest'];
@@ -45,7 +45,7 @@ export function BookingScreen({ params }: { params?: any }) {
   const room = resort?.rooms.find((r) => r.id === roomId) || resort?.rooms[0];
   const datesOk = isValidISO(checkIn) && isValidISO(checkOut) && checkOut > checkIn;
   const nights = datesOk ? nightsBetween(checkIn, checkOut) : 0;
-  const destOffers = OFFERS.filter((o) => !o.destinationId || o.destinationId === destinationId);
+  const destOffers = OFFERS.filter((o) => (!o.destinationId || o.destinationId === destinationId) && o.validTo >= todayISO());
   const status = member ? cardStatus(member) : null;
   const membershipOk = !!member && status === 'Active';
 
@@ -56,6 +56,7 @@ export function BookingScreen({ params }: { params?: any }) {
     children,
     maxAdults: room?.maxAdults ?? 2,
     maxChildren: room?.maxChildren ?? 2,
+    international: dest?.scope === 'International',
   });
   const charges = estimateCharges({
     nights,
@@ -84,7 +85,9 @@ export function BookingScreen({ params }: { params?: any }) {
         if (bookingFor === 'Guest' && !guestNames.trim()) return 'Please enter the guest names.';
         return null;
       case 4:
-        return membershipOk ? null : 'An active membership is required to submit a booking request.';
+        if (!membershipOk) return 'An active membership is required to submit a booking request.';
+        if (dest?.scope === 'International' && member?.tier_color !== 'purple') return 'International resorts are available on Purple memberships. Choose an India destination or ask us about upgrading.';
+        return null;
       default:
         return null;
     }
