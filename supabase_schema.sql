@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS public.members (
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   phone TEXT NOT NULL,
-  pin TEXT NOT NULL DEFAULT '1234',
+  pin TEXT NOT NULL DEFAULT lpad((('x' || substr(md5(gen_random_uuid()::text), 1, 8))::bit(32)::bigint % 1000000)::text, 6, '0'),
   role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('member', 'admin')),
   plan_id TEXT NOT NULL,
   plan_name TEXT NOT NULL,
@@ -101,9 +101,9 @@ CREATE POLICY "Allow insert & read leads" ON public.leads FOR ALL USING (true) W
 -- Seed Initial Member & Admin Accounts
 INSERT INTO public.members (membership_id, name, email, phone, pin, role, plan_id, plan_name, tier_color, status, start_date, end_date, annual_nights, used_nights_this_year, remaining_nights)
 VALUES
-  ('MYH-PUR-5028', 'Rajesh Makwana', 'utkarshmakwana31@gmail.com', '+91 73533 33701', '1234', 'member', 'plan-purple-5yr', 'Purple Membership (5 Years)', 'purple', 'Active', '2025-04-15', '2030-04-14', 7, 3, 4),
-  ('MYH-RED-1042', 'Anita Sharma', 'anita.sharma@example.com', '+91 98200 11223', '1234', 'member', 'plan-red-5yr', 'Red Membership (5 Years)', 'red', 'Active', '2026-01-10', '2031-01-09', 7, 0, 7),
-  ('MYH-ADM-0001', 'Bengaluru Reservation Desk', 'enquiry@myholidayz.in', '+91 73533 33701', '9999', 'admin', 'plan-purple-10yr', 'Purple Membership (10 Years)', 'purple', 'Active', '2024-01-01', '2034-01-01', 7, 0, 7)
+  ('MYH-PUR-5028', 'Rajesh Makwana', 'utkarshmakwana31@gmail.com', '+91 73533 33701', lpad((('x' || substr(md5(gen_random_uuid()::text), 1, 8))::bit(32)::bigint % 1000000)::text, 6, '0'), 'member', 'plan-purple-5yr', 'Purple Membership (5 Years)', 'purple', 'Active', '2025-04-15', '2030-04-14', 7, 3, 4),
+  ('MYH-RED-1042', 'Anita Sharma', 'anita.sharma@example.com', '+91 98200 11223', lpad((('x' || substr(md5(gen_random_uuid()::text), 1, 8))::bit(32)::bigint % 1000000)::text, 6, '0'), 'member', 'plan-red-5yr', 'Red Membership (5 Years)', 'red', 'Active', '2026-01-10', '2031-01-09', 7, 0, 7),
+  ('MYH-ADM-0001', 'Bengaluru Reservation Desk', 'enquiry@myholidayz.in', '+91 73533 33701', lpad((('x' || substr(md5(gen_random_uuid()::text), 1, 8))::bit(32)::bigint % 1000000)::text, 6, '0'), 'admin', 'plan-purple-10yr', 'Purple Membership (10 Years)', 'purple', 'Active', '2024-01-01', '2034-01-01', 7, 0, 7)
 ON CONFLICT (membership_id) DO NOTHING;
 
 -- Seed Initial Booking

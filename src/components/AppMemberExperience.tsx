@@ -39,7 +39,6 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
   const [mobileInput, setMobileInput] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState<string | null>(null);
   const [otpInput, setOtpInput] = useState('');
-  const [otpRoleHint, setOtpRoleHint] = useState<'member' | 'admin'>('member');
   const [otpAutoFillNotice, setOtpAutoFillNotice] = useState<string | null>(null);
 
   const [membershipIdInput, setMembershipIdInput] = useState('');
@@ -63,16 +62,22 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
   useEffect(() => {
     const savedId = localStorage.getItem('myholiday_member_id');
     if (savedId) {
-      fetchMemberAndData(savedId);
+      fetchMemberAndData(savedId, true);
     }
   }, []);
 
-  const fetchMemberAndData = async (mId: string) => {
+  const fetchMemberAndData = async (mId: string, isRestore = false) => {
     const { data: memberData } = await supabase
       .from('members')
       .select('*')
       .eq('membership_id', mId)
       .single();
+
+    // A saved ID is not proof of identity: staff must enter their PIN again after a reload.
+    if (isRestore && memberData && memberData.role !== 'member') {
+      localStorage.removeItem('myholiday_member_id');
+      return;
+    }
 
     if (memberData) {
       setLoggedInMember(memberData as SupabaseMemberRow);
@@ -135,8 +140,8 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
     }
   };
 
-  const handleSendTestOtp = (customPhone?: string, roleHint: 'member' | 'admin' = 'member') => {
-    const phoneToUse = (customPhone ?? mobileInput).trim();
+  const handleSendTestOtp = () => {
+    const phoneToUse = mobileInput.trim();
     const digits = phoneToUse.replace(/\D/g, '');
     if (digits.length < 10) {
       setAuthError('Please enter a valid 10-digit mobile number.');
@@ -144,7 +149,6 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
     }
 
     setAuthError(null);
-    setOtpRoleHint(roleHint);
     const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
     setGeneratedOtp(randomOtp);
     setOtpInput('');
@@ -167,25 +171,6 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
 
     setIsLoggingIn(true);
     const digits = mobileInput.replace(/\D/g, '').slice(-10);
-
-    // If Admin OTP demo was selected, sign into Admin Desk
-    if (otpRoleHint === 'admin') {
-      const { data: adminData } = await supabase
-        .from('members')
-        .select('*')
-        .eq('membership_id', 'MYH-ADM-0001')
-        .single();
-
-      setIsLoggingIn(false);
-      if (adminData) {
-        const m = adminData as SupabaseMemberRow;
-        localStorage.setItem('myholiday_member_id', m.membership_id);
-        setLoggedInMember(m);
-        setActiveSubTab('admin');
-        await loadBookingsAndLedger(m);
-        return;
-      }
-    }
 
     // Look up existing member by last 10 digits of phone
     const { data: allMembers } = await supabase.from('members').select('*');
@@ -212,7 +197,7 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
           name: `Test Member (${digits.slice(-4)})`,
           email: `member.${digits.slice(-4)}@myholidayz.in`,
           phone: `+91 ${digits}`,
-          pin: '1234',
+          pin: crypto.getRandomValues(new Uint32Array(1))[0].toString().slice(-6).padStart(6, '0'),
           role: 'member',
           plan_id: 'plan-purple-5yr',
           plan_name: 'Purple Membership (5 Years)',
@@ -256,7 +241,7 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
     setIsLoggingIn(false);
 
     if (error || !data) {
-      setAuthError('Invalid Membership ID or PIN. Try MYH-PUR-5028 (PIN: 1234) or Admin MYH-ADM-0001 (PIN: 9999).');
+      setAuthError('Invalid Membership ID or PIN.');
       return;
     }
 
@@ -428,7 +413,7 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
                     />
                     <button
                       type="button"
-                      onClick={() => handleSendTestOtp(undefined, 'member')}
+                      onClick={() => handleSendTestOtp()}
                       className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-[#15803D] border border-emerald-300 font-bold rounded-xl whitespace-nowrap cursor-pointer"
                     >
                       {generatedOtp ? 'Resend OTP' : 'Send Test OTP'}
@@ -468,34 +453,6 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
                   <span>{isLoggingIn ? 'Verifying OTP...' : 'Verify OTP & Sign In'}</span>
                 </button>
 
-                {/* Quick OTP Demo Buttons */}
-                <div className="pt-3 border-t border-neutral-100 space-y-2">
-                  <div className="text-[11px] font-bold text-neutral-500 uppercase text-center">
-                    One-Tap Test OTP Demo
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileInput('7353333701');
-                        handleSendTestOtp('7353333701', 'member');
-                      }}
-                      className="py-2 px-3 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold border border-purple-200 cursor-pointer"
-                    >
-                      Member OTP Demo
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileInput('7353333701');
-                        handleSendTestOtp('7353333701', 'admin');
-                      }}
-                      className="py-2 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold border border-amber-200 cursor-pointer"
-                    >
-                      Admin OTP Demo
-                    </button>
-                  </div>
-                </div>
               </form>
             ) : (
               <form onSubmit={handleLogin} className="space-y-4">
@@ -509,7 +466,7 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
                     required
                     value={membershipIdInput}
                     onChange={(e) => setMembershipIdInput(e.target.value)}
-                    placeholder="e.g. MYH-PUR-5028"
+                    placeholder="MYH-XXX-0000"
                     className="w-full bg-neutral-50 border border-neutral-300 rounded-xl p-3 text-neutral-900 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#15803D]"
                   />
                 </div>
@@ -517,7 +474,7 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
                 <div>
                   <label className="block text-[11px] font-bold text-neutral-700 uppercase mb-1 flex items-center gap-1">
                     <KeyRound className="w-3.5 h-3.5 text-[#15803D]" />
-                    4-Digit Member PIN
+                    Member PIN
                   </label>
                   <input
                     type="password"
@@ -538,34 +495,6 @@ export const AppMemberExperience: React.FC<AppMemberExperienceProps> = ({
                   <span>{isLoggingIn ? 'Verifying...' : 'Sign In to Member Account'}</span>
                 </button>
 
-                {/* Quick Demo Fillers */}
-                <div className="pt-3 border-t border-neutral-100 space-y-2">
-                  <div className="text-[11px] font-bold text-neutral-500 uppercase text-center">
-                    Quick Demo Access
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMembershipIdInput('MYH-PUR-5028');
-                        setPinInput('1234');
-                      }}
-                      className="py-2 px-3 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold border border-purple-200 cursor-pointer"
-                    >
-                      Member Demo
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMembershipIdInput('MYH-ADM-0001');
-                        setPinInput('9999');
-                      }}
-                      className="py-2 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold border border-amber-200 cursor-pointer"
-                    >
-                      Admin Desk Demo
-                    </button>
-                  </div>
-                </div>
               </form>
             )}
 

@@ -29,7 +29,7 @@ export function AdminScreen(_: { params?: any }) {
   const list = bookings.filter((b) => (filter === 'All' ? true : filter === 'Pending' ? PENDING_STATUSES.includes(b.status) : b.status === filter));
 
   const adjust = async (delta: number) => {
-    if (!memberId.trim()) return Alert.alert('Member ID needed', 'Enter a membership ID, e.g. MYH-PUR-5028.');
+    if (!memberId.trim()) return Alert.alert('Member ID needed', 'Enter a membership ID, e.g. MYH-XXX-0000.');
     setAdjusting(true);
     try {
       const m = await findMemberById(memberId);
@@ -56,7 +56,7 @@ export function AdminScreen(_: { params?: any }) {
 
       <Card style={{ gap: 10 }}>
         <Text style={S.h3}>Entitlement adjustment</Text>
-        <Field value={memberId} onChangeText={setMemberId} placeholder="Membership ID (e.g. MYH-PUR-5028)" autoCapitalize="characters" />
+        <Field value={memberId} onChangeText={setMemberId} placeholder="Membership ID (e.g. MYH-XXX-0000)" autoCapitalize="characters" />
         <View style={S.row}>
           <Button title="−1 night" variant="danger" onPress={() => adjust(-1)} loading={adjusting} style={{ flex: 1 }} />
           <Button title="+1 night" onPress={() => adjust(1)} loading={adjusting} style={{ flex: 1 }} />

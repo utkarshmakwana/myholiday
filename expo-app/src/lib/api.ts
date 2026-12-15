@@ -116,7 +116,7 @@ export async function findMemberByPhone(phone: string): Promise<MemberRow | null
 
 export async function findMemberByEmail(email: string): Promise<MemberRow | null> {
   const clean = email.trim().replace(/[%_]/g, '');
-  const { data, error } = await supabase.from('members').select(MEMBER_COLS).ilike('email', clean).limit(1);
+  const { data, error } = await supabase.from('members').select(MEMBER_COLS).ilike('email', clean).eq('role', 'member').limit(1); // staff sign in with ID + PIN only
   if (error) throw new Error(error.message);
   return ((data as unknown as MemberRow[] | null) || [])[0] || null;
 }

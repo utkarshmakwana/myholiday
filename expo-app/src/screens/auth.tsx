@@ -276,7 +276,7 @@ export function OtpScreen({ params }: { params?: any }) {
     }
     if (purpose === 'verify-member') {
       const m = await findMemberById(p.membershipId);
-      if (!m) throw new Error('Membership not found');
+      if (!m || m.role !== 'member') throw new Error('Membership not found');
       const prof = await profileForMember(m);
       await setLocal(`profile:${m.membership_id}`, prof);
       // a prospect linking their membership keeps their tickets, wishlist, family etc.
@@ -480,11 +480,12 @@ export function VerifyMemberScreen({ params }: { params?: any }) {
   const check = async () => {
     setError(null);
     if (last10(phone).length !== 10) return setError('Enter your registered 10-digit mobile number');
-    if (mid.trim().length < 6) return setError('Enter your membership ID (e.g. MYH-PUR-5028)');
+    if (mid.trim().length < 6) return setError('Enter your membership ID (e.g. MYH-XXX-0000)');
     setBusy(true);
     try {
       const m = await findMemberById(mid);
-      if (!m || last10(m.phone) !== last10(phone)) {
+      // staff accounts can only sign in with ID + PIN
+      if (!m || m.role !== 'member' || last10(m.phone) !== last10(phone)) {
         setError('These details don’t match our membership records. Check your membership ID and registered mobile number, or contact support.');
         return;
       }
@@ -554,16 +555,9 @@ export function PinLoginScreen() {
     <Screen title="Membership ID & PIN">
       <Card style={{ gap: 12 }}>
         <Field label="MEMBERSHIP ID" value={mid} onChangeText={setMid} autoCapitalize="characters" placeholder="MYH-XXX-0000" />
-        <Field label="4-DIGIT PIN" value={pin} onChangeText={setPin} secureTextEntry keyboardType="number-pad" maxLength={6} />
+        <Field label="PIN" value={pin} onChangeText={setPin} secureTextEntry keyboardType="number-pad" maxLength={6} />
         {error ? <Notice tone="red" text={error} /> : null}
         <Button title="Sign in" onPress={go} loading={busy} />
-      </Card>
-      <Card style={{ gap: 8 }}>
-        <Text style={S.label}>DEMO ACCOUNTS (TESTING)</Text>
-        <View style={S.row}>
-          <Button title="Member demo" variant="secondary" small style={{ flex: 1 }} onPress={() => { setMid('MYH-PUR-5028'); setPin('1234'); }} />
-          <Button title="Admin demo" variant="outline" small style={{ flex: 1 }} onPress={() => { setMid('MYH-ADM-0001'); setPin('9999'); }} />
-        </View>
       </Card>
     </Screen>
   );
